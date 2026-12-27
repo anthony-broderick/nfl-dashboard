@@ -33,7 +33,6 @@ KICKS = {
     "kick_distance": "INTEGER", "field_goal_result": "TEXT", "extra_point_result": "TEXT",
 }
 FTN = {"game_id": "TEXT", "play_id": "INTEGER", "n_blitzers": "INTEGER"}
-NGS = {"passer_id": "TEXT", "aggressiveness": "REAL"}
 GAMES = {
     "game_id": "TEXT", "season": "INTEGER", "game_type": "TEXT", "week": "INTEGER",
     "gameday": "TEXT", "home_team": "TEXT", "away_team": "TEXT",
@@ -106,12 +105,6 @@ qb_games = (
             pl.col("attempts") + pl.col("carries") > 0)
     .select(QB_GAMES.keys())
 )
-ngs = (
-    nfl.load_nextgen_stats([SEASON], stat_type="passing")
-    .filter(pl.col("week") == 0, pl.col("season_type") == "REG")      # week 0 is the season total
-    .rename({"player_gsis_id": "passer_id"})
-    .select(NGS.keys())
-)
 snaps = nfl.load_snap_counts([SEASON]).filter(pl.col("game_type") == "REG").select(SNAPS.keys())
 rounds = nfl.load_draft_picks([SEASON]).select(pl.col("pick").alias("draft_pick"), pl.col("round").alias("draft_round"))
 players = (
@@ -152,7 +145,6 @@ fill_table("kicks", KICKS, "game_id, play_id", kicks)
 fill_table("qb_plays", QB_PLAYS, "game_id, play_id", qb_plays)
 fill_table("qb_games", QB_GAMES, "game_id, player_id", qb_games)
 fill_table("ftn_charting", FTN, "game_id, play_id", ftn)
-fill_table("ngs_passing", NGS, "passer_id", ngs)
 fill_table("snaps", SNAPS, "game_id, pfr_player_id", snaps)
 fill_table("players", PLAYERS, "player_id", players)
 fill_table("player_games", PLAYER_GAMES, "player_id, week", player_games)

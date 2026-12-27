@@ -24,7 +24,6 @@ BADGE_SIZES = [48, 42, 36]      # pixels. Crowded charts get smaller ones
 CREDIT = "Data: nflverse"
 FTN_CREDIT = "Data: nflverse and FTN Data (CC BY-SA 4.0)"
 ROOKIE_CREDIT = "Data: nflverse and Pro Football Reference"
-NGS_CREDIT = "Data: nflverse and NFL Next Gen Stats"
 
 HEADING = font_manager.FontProperties(fname=ASSETS / "fonts" / "CabinSketch-Bold.ttf")
 TEXT = font_manager.FontProperties(fname=ASSETS / "fonts" / "Schoolbell-Regular.ttf")
@@ -476,11 +475,11 @@ if __name__ == "__main__":
              "Without a blitz", "When blitzed",
              ["Blitz bothers him", "Always under fire", "Well protected", "Better vs the blitz"],
              FTN_CREDIT)
-    quadrant("qb_epa", run(con, "qb_epa_aggressiveness"), "aggressiveness", "epa_per_dropback",
-             "Does playing risky pay off?", "Tight-window throws and points added per play",
-             "Passes thrown into tight coverage", "Expected points added per dropback",
-             ["Safe and good", "Risky and good", "Safe but struggling", "Risky and struggling"],
-             NGS_CREDIT, y_format="{x:+.2f}")
+    quadrant("qb_epa", run(con, "qb_epa_depth"), "throw_depth", "epa_per_dropback",
+             "Does throwing far pay off?", "Throw distance and points added per play",
+             "Average throw distance, in yards past the line", "Expected points added per dropback",
+             ["Short and sweet", "Long and strong", "Short and stuck", "Long shots"],
+             CREDIT, x_format="{x:.0f}", y_format="{x:+.2f}")
     quadrant("qb_deep", run(con, "qb_deep"), "deep_rate", "cpoe",
              "Who has the best arm?", "Deep throws and accuracy",
              "Passes thrown 20+ yards downfield", "Completion rate above expected",
