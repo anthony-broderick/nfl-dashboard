@@ -1,10 +1,12 @@
 """Draws the Data Insights images from nfl.db, sized for an Instagram post (1080 x 1350)."""
+import math
 import sqlite3
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")       # draw straight to files, no window needed
 import matplotlib.pyplot as plt
+import numpy as np
 from matplotlib import font_manager
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.offsetbox import AnnotationBbox, OffsetImage
@@ -18,10 +20,9 @@ IMAGES = FOLDER / "Images"
 BLUE, DARK, WHITE = "#3b7bb0", "#2b6190", "#ffffff"      # same blue as the website
 YELLOW, GREEN, AMBER, RED = "#ffe27a", "#1f7a45", "#8a6500", "#b83232"
 CLOSE = 2      # a prediction within this many points counts as close
-LOGO = 46      # pixels, small enough to leave room for the names
+BADGE_SIZES = [48, 42, 36]      # pixels. Crowded charts get smaller ones
 CREDIT = "Data: nflverse"
 FTN_CREDIT = "Data: nflverse and FTN Data (CC BY-SA 4.0)"
-SLEEPER_CREDIT = "Data: nflverse and Sleeper. Both use the same scoring"
 ROOKIE_CREDIT = "Data: nflverse and Pro Football Reference"
 NGS_CREDIT = "Data: nflverse and NFL Next Gen Stats"
 
@@ -29,7 +30,7 @@ HEADING = font_manager.FontProperties(fname=ASSETS / "fonts" / "CabinSketch-Bold
 TEXT = font_manager.FontProperties(fname=ASSETS / "fonts" / "Schoolbell-Regular.ttf")
 LINE = {"lw": 4, "marker": "o", "ms": 11, "mec": DARK, "mew": 2}
 HEAT = LinearSegmentedColormap.from_list("heat", ["#1f4a70", "#6f8f8c", YELLOW])      # low to high
-LOGOS = {file.stem: plt.imread(file) for file in (ASSETS / "logos").glob("*.png")}
+BADGES = {file.stem: plt.imread(file) for file in (ASSETS / "badges").glob("*.png")}
 
 
 # =======================================
@@ -89,10 +90,9 @@ def save(fig, name):
     print("drew", name)
 
 
-def add_logo(ax, team, x, y, size):
-    """Puts a team logo on a white circle, so dark logos show up on the blue."""
-    ax.plot(x, y, "o", ms=size * 0.72, color=WHITE, mec=BLUE, mew=1.5, zorder=3, clip_on=False)
-    picture = OffsetImage(LOGOS[team], zoom=size * 0.6 / 300, resample=True)
+def add_badge(ax, team, x, y, size):
+    """Puts a team's chalk badge on the chart."""
+    picture = OffsetImage(BADGES[team], zoom=size * 0.72 / BADGES[team].shape[0], resample=True)
     ax.add_artist(AnnotationBbox(picture, (x, y), frameon=False, zorder=3, annotation_clip=False))
 
 
@@ -105,9 +105,42 @@ def style_axes(ax, x_title, y_title):
     ax.spines[:].set_visible(False)
 
 
+def spread_out(ax, xs, ys, size):
+    """Nudges overlapping badges apart, just far enough to read each one.
+
+    A badge never crosses an average line, so every team stays in its own corner,
+    and never moves far, so a few may still touch on a crowded chart.
+    Returns the new spots and the farthest any badge moved, in pixels.
+    """
+    real = ax.transData.transform(list(zip(xs, ys)))
+    spots = [list(spot) for spot in real]
+    lines = ax.transData.transform((sum(xs) / len(xs), sum(ys) / len(ys)))
+    corners = [[spot[side] >= lines[side] for side in (0, 1)] for spot in spots]
+    for _ in range(500):
+        moved = False
+        for i, one in enumerate(spots):
+            for two in spots[i + 1:]:
+                gaps = [two[0] - one[0], two[1] - one[1]]
+                side = 0 if abs(gaps[0]) >= abs(gaps[1]) else 1      # the way that needs the smaller push
+                overlap = size - abs(gaps[side])
+                if overlap > 0.5:
+                    push = overlap / 2 if gaps[side] >= 0 else -overlap / 2
+                    one[side] -= push
+                    two[side] += push
+                    moved = True
+        for spot, start, corner in zip(spots, real, corners):
+            for side in (0, 1):
+                spot[side] = min(max(spot[side], start[side] - size), start[side] + size)
+                spot[side] = max(spot[side], lines[side] + 1) if corner[side] else min(spot[side], lines[side] - 1)
+        if not moved:
+            break
+    farthest = max(math.dist(spot, start) for spot, start in zip(spots, real))
+    return ax.transData.inverted().transform(spots), farthest
+
+
 def quadrant(name, rows, x, y, title, subtitle, x_title, y_title, corners, credit,
              x_format="{x:.0%}", y_format="{x:.0%}"):
-    """A scatter plot of logos split into four by the average lines.
+    """A scatter plot of badges split into four by the average lines.
 
     corners = what the top left, top right, bottom left and bottom right mean.
     """
@@ -128,11 +161,17 @@ def quadrant(name, rows, x, y, title, subtitle, x_title, y_title, corners, credi
         ax.text(0.015 + 0.97 * cx, 0.012 + 0.976 * cy, text, transform=ax.transAxes, fontproperties=HEADING,
                 fontsize=24, color=YELLOW, ha="right" if cx else "left", va="top" if cy else "bottom", zorder=2)
 
-    for row in rows:
-        add_logo(ax, row["team"], row[x], row[y], LOGO)
-    # last names for players, team codes for teams
-    add_names(fig, ax, [((row.get("qb") or row.get("player") or row["team"]).split(".", 1)[-1], row[x], row[y])
-                       for row in rows])
+    for size in BADGE_SIZES:
+        spots, farthest = spread_out(ax, xs, ys, size)
+        if farthest <= size / 2:
+            break
+    for row, spot in zip(rows, spots):
+        add_badge(ax, row["team"], *spot, size)
+    # last names for players. Teams don't need any, because the badges say which team it is
+    players = [((row.get("qb") or row.get("player")).split(".", 1)[-1], *spot)
+               for row, spot in zip(rows, spots) if row.get("qb") or row.get("player")]
+    if players:
+        add_names(fig, ax, players, size)
 
     ax.xaxis.set_major_formatter(x_format)
     ax.yaxis.set_major_formatter(y_format)
@@ -202,11 +241,15 @@ def team_map(name, rows, title, subtitle, columns, number, credit):
             levels[-1].append(None if missing else (row[key] - min(values)) / ((max(values) - min(values)) or 1))
             texts[-1].append("" if missing else number.format(row[key]))
     heat_map(ax, levels, texts, 0, 1, 17)
-    heat_labels(ax, columns.values(), [row["team"] for row in rows], 18)
+    heat_labels(ax, columns.values(), [], 18)
     ax.xaxis.tick_top()
-    ax.tick_params(axis="y", pad=44)
-    for i, row in enumerate(rows):
-        add_logo(ax, row["team"], -0.045 * len(columns), i + 0.5, 36)
+    for i, row in enumerate(rows):      # wide badges, because a square one would be too small to read here
+        badge = BADGES[row["team"]]
+        color, chalk = badge[150, 6], np.median(badge[100:200, 18], axis=0)      # its background and its outline
+        ax.add_patch(Rectangle((-0.13 * len(columns), i + 0.07), 0.115 * len(columns), 0.86, clip_on=False,
+                               facecolor=color, edgecolor=chalk, lw=1.5))
+        ax.text(-0.0725 * len(columns), i + 0.52, row["team"], fontproperties=TEXT, fontsize=18,
+                color=chalk, ha="center", va="center")
     save(fig, name)
 
 
@@ -226,7 +269,7 @@ def throw_maps(name, rows):
         heat_map(ax, values, [[f"{value:.0%}" for value in line] for line in values], 0, top, 17)
         heat_labels(ax, ["Left", "Middle", "Right"] if n >= 12 else [],
                     ["20+", "10-19", "0-9", "Behind"] if n % 4 == 0 else [], 15)
-        add_logo(ax, throws[0]["team"], 0.24, -0.45, 40)
+        add_badge(ax, throws[0]["team"], 0.24, -0.45, 40)
         ax.text(0.57, -0.42, throws[0]["qb"], fontproperties=TEXT, fontsize=20, color=WHITE, va="center")
     save(fig, name)
 
@@ -267,7 +310,7 @@ def snap_lists(name, rows):
         for i, row in enumerate(group[:15]):
             middle = 98 + 66 * i
             ax.add_patch(Rectangle((left, middle - 30), 485, 60, color=DARK))
-            add_logo(ax, row["team"], left + 36, middle, 48)
+            add_badge(ax, row["team"], left + 36, middle, 48)
             ax.text(left + 72, middle, f"{row['player']}, {row['position']}", fontproperties=TEXT, fontsize=22,
                     color=WHITE, va="center")
             ax.text(left + 468, middle, number.format(row[key]), fontproperties=TEXT, fontsize=24, color=WHITE,
@@ -295,7 +338,7 @@ def rookie_bars(name, rows, title, stats):
                 color=WHITE, ha="right", va="center")
         for i, row in enumerate(group):
             ax.add_patch(Rectangle((0, i + 0.1), row["value"], 0.8, color=GREEN if row["value"] >= average else RED))
-            add_logo(ax, row["team"], longest * 0.065, i + 0.5, 44)
+            add_badge(ax, row["team"], longest * 0.065, i + 0.5, 44)
             for x, text, side in [(0.135, row["player"], "left"), (1.17, f"{row['value']:.1f}", "right")]:
                 ax.text(longest * x, i + 0.52, text, fontproperties=TEXT, fontsize=21, color=WHITE, ha=side, va="center",
                         zorder=5, path_effects=[withStroke(linewidth=4, foreground=DARK)])
@@ -303,80 +346,14 @@ def rookie_bars(name, rows, title, stats):
     save(fig, name)
 
 
-def sleeper_table(name, rows, title):
-    """Last week's predictions from us and Sleeper, with the closer one in green."""
-    if not rows:
-        return
-    rows = [row for row in rows if row["week"] == rows[0]["week"]]      # newest week only
-    us = sum(row["our_miss"] < row["sleeper_miss"] for row in rows)
-    them = sum(row["our_miss"] > row["sleeper_miss"] for row in rows)
-    fig = new_image(title, f"Week {rows[0]['week']} predictions. Green was closer to the real points", SLEEPER_CREDIT)
-    ax = fig.add_axes([0, 0.055, 1, 0.8])
-    ax.set(xlim=(0, 1080), ylim=(1080, 0))
-    ax.axis("off")
-    half = (len(rows) + 1) // 2
-    decimals = decimals_needed(rows)
-    step = min(900 / half, 62)
-
-    for left, group in [(40, rows[:half]), (555, rows[half:])]:
-        for offset, column in [(296, "Us"), (383, "Sleeper"), (470, "Actual")]:
-            ax.text(left + offset, 34, column, fontproperties=TEXT, fontsize=18, color=WHITE, ha="right", va="center")
-        for i, row in enumerate(group):
-            middle = 60 + step * (i + 0.5)
-            ax.add_patch(Rectangle((left, middle - step / 2 + 2), 485, step - 4, color=DARK))
-            add_logo(ax, row["team"], left + 32, middle, min(step * 0.92, 46))
-            ax.text(left + 62, middle, row["name"], fontproperties=TEXT, fontsize=19, color=WHITE, va="center")
-            for offset, key, closer in [(300, "ours", row["our_miss"] < row["sleeper_miss"]),
-                                        (386, "sleeper", row["our_miss"] > row["sleeper_miss"])]:
-                if closer:
-                    ax.add_patch(Rectangle((left + offset - 70, middle - step / 2 + 7), 76, step - 14, color=GREEN))
-                ax.text(left + offset - 4, middle, f"{row[key]:.1f}", fontproperties=TEXT, fontsize=21, color=WHITE,
-                        ha="right", va="center")
-            ax.text(left + 468, middle, f"{row['actual']:.{decimals}f}", fontproperties=TEXT, fontsize=21, color=WHITE,
-                    ha="right", va="center")
-
-    ax.add_patch(Rectangle((40, 1000), 1000, 68, facecolor="none", edgecolor=WHITE, lw=2, ls="--"))
-    ax.text(64, 1034, "Who was closer?", fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
-    ax.text(1016, 1034, f"Us {us}, Sleeper {them}, tied {len(rows) - us - them}", fontproperties=TEXT, fontsize=25,
-            color=WHITE, ha="right", va="center")
-    save(fig, name)
-
-
-def sleeper_season(name, rows):
-    """How far off we and Sleeper were each week, on average."""
-    if not rows:
-        return
-    fig = new_image("Us vs. Sleeper", "How many points each prediction was off. Lower is better", SLEEPER_CREDIT)
-    for bottom, position, heading in [(0.635, "DEF", "Defenses"), (0.37, "K", "Kickers"),
-                                      (0.105, "QB", "Quarterbacks")]:
-        group = [row for row in rows if row["position"] == position]
-        weeks = sorted({row["week"] for row in group})
-        ax = fig.add_axes([0.13, bottom, 0.81, 0.2], facecolor=DARK)
-        shown = []
-        for key, label, color, dashes in [("sleeper_miss", "Sleeper", WHITE, "-"), ("our_miss", "Us", YELLOW, "--")]:
-            values = [average([row[key] for row in group if row["week"] == week]) for week in weeks]
-            season = average([row[key] for row in group])
-            ax.plot(weeks, values, dashes, color=color, label=f"{label} ({season:.2f} for the season)", **LINE)
-            shown += values
-        week_axes(ax, shown, "Average miss")
-        ax.set_title(heading, fontproperties=HEADING, fontsize=26, color=YELLOW, loc="left", pad=6)
-        if position != "QB":
-            ax.set_xlabel("")
-    save(fig, name)
-
-
-def average(values):
-    return sum(values) / len(values)
-
-
 def decimals_needed(rows):
     """Quarterbacks score fractions of a point; defenses and kickers don't."""
     return 1 if any(row["actual"] % 1 for row in rows) else 0
 
 
-def add_names(fig, ax, points):
-    """Writes each name beside its logo, on whichever side is the least crowded."""
-    radius = LOGO / 2
+def add_names(fig, ax, points, badge):
+    """Writes each name beside its badge, on whichever side is the least crowded."""
+    radius = badge / 2
     spots = [ax.transData.transform((x, y)) for _, x, y in points]
     taken = [(px - radius, py - radius, px + radius, py + radius) for px, py in spots]
     left, bottom, right, top = ax.get_window_extent().extents
@@ -427,8 +404,8 @@ def results(name, rows, title, credit):
         for i, row in enumerate(group):
             middle = 88 + step * (i + 0.5)
             ax.add_patch(Rectangle((left, middle - step / 2 + 2), 330, step - 4, color=DARK))
-            add_logo(ax, row["team"], left + 24, middle, min(step * 0.88, 40))
-            ax.text(left + 50, middle, row["name"], fontproperties=TEXT, fontsize=16, color=WHITE, va="center")
+            add_badge(ax, row["team"], left + 24, middle, min(step * 0.88, 40))
+            ax.text(left + 50, middle, row["name"].removeprefix(row["team"] + " "), fontproperties=TEXT, fontsize=16, color=WHITE, va="center")
             ax.add_patch(Rectangle((left + 262, middle - step / 2 + 7), 62, step - 14, color=color))
             for offset, value in [(203, f"{row['predicted']:.1f}"), (256, f"{row['actual']:.{decimals}f}"),
                                   (319, f"{row['difference']:+.1f}")]:
@@ -483,24 +460,13 @@ if __name__ == "__main__":
     predict_past_weeks(con)
 
     switched = CREDIT + ". Teams that switched kickers are left out"
-    for name in ["def_results", "k_results", "qb_results"]:      # saved as tables so vs_sleeper.sql can use them
-        con.execute(f"CREATE TEMP TABLE {name} AS " + (QUERIES / f"{name}.sql").read_text())
-    defenses, kickers, quarterbacks = [[dict(row) for row in con.execute(f"SELECT * FROM {name}")]
-                                       for name in ["def_results", "k_results", "qb_results"]]
+    defenses, kickers, quarterbacks = [run(con, name) for name in ["def_results", "k_results", "qb_results"]]
     results("def_results", defenses, "Defenses: hits and misses", CREDIT)
     results("k_results", kickers, "Kickers: hits and misses", switched)
     results("qb_results", quarterbacks, "Quarterbacks: hits and misses", CREDIT)
     weekly_totals("def_weekly", defenses, "Defenses, week by week", CREDIT)
     weekly_totals("k_weekly", kickers, "Kickers, week by week", switched)
     weekly_totals("qb_weekly", quarterbacks, "Quarterbacks, week by week", CREDIT)
-
-    if con.execute("SELECT 1 FROM sqlite_master WHERE name = 'sleeper_projections'").fetchone():
-        versus = run(con, "vs_sleeper")
-        sleeper_season("vs_sleeper", versus)
-        sleeper_table("def_vs_sleeper", [row for row in versus if row["position"] == "DEF"], "Defenses: us vs. Sleeper")
-        sleeper_table("k_vs_sleeper", [row for row in versus if row["position"] == "K"], "Kickers: us vs. Sleeper")
-        sleeper_table("qb_vs_sleeper", [row for row in versus if row["position"] == "QB"],
-                      "Quarterbacks: us vs. Sleeper")
 
     # 14 dropbacks a week is the NFL's own cutoff for its passing leaders
     qbs = run(con, "qb_hit_rate")
