@@ -22,6 +22,7 @@ LOGO = 46      # pixels, small enough to leave room for the names
 CREDIT = "Data: nflverse"
 FTN_CREDIT = "Data: nflverse and FTN Data (CC BY-SA 4.0)"
 SLEEPER_CREDIT = "Data: nflverse and Sleeper. Both use the same scoring"
+ROOKIE_CREDIT = "Data: nflverse and Pro Football Reference"
 NGS_CREDIT = "Data: nflverse and NFL Next Gen Stats"
 
 HEADING = font_manager.FontProperties(fname=ASSETS / "fonts" / "CabinSketch-Bold.ttf")
@@ -129,8 +130,9 @@ def quadrant(name, rows, x, y, title, subtitle, x_title, y_title, corners, credi
 
     for row in rows:
         add_logo(ax, row["team"], row[x], row[y], LOGO)
-    # last names for quarterbacks, team codes for teams
-    add_names(fig, ax, [(row.get("qb", row["team"]).split(".", 1)[-1], row[x], row[y]) for row in rows])
+    # last names for players, team codes for teams
+    add_names(fig, ax, [((row.get("qb") or row.get("player") or row["team"]).split(".", 1)[-1], row[x], row[y])
+                       for row in rows])
 
     ax.xaxis.set_major_formatter(x_format)
     ax.yaxis.set_major_formatter(y_format)
@@ -226,6 +228,78 @@ def throw_maps(name, rows):
                     ["20+", "10-19", "0-9", "Behind"] if n % 4 == 0 else [], 15)
         add_logo(ax, throws[0]["team"], 0.24, -0.45, 40)
         ax.text(0.57, -0.42, throws[0]["qb"], fontproperties=TEXT, fontsize=20, color=WHITE, va="center")
+    save(fig, name)
+
+
+def round_map(name, rows):
+    """How much rookies play, by draft round and position."""
+    if not rows:
+        return
+    fig = new_image("Which picks play right away?", f"Average share of snaps, through Week {rows[0]['last_week']}. "
+                                                    "Blank = fewer than two players", ROOKIE_CREDIT)
+    positions = ["QB", "RB", "WR", "TE", "OL", "DL", "LB", "DB"]
+    cells = {(row["draft_round"], row["position"]): row["season_share"] for row in rows}
+    values = [[cells.get((number, position)) for position in positions] for number in range(1, 9)]
+    ax = fig.add_axes([0.16, 0.08, 0.78, 0.745])
+    heat_map(ax, values, [["" if value is None else f"{value:.0%}" for value in line] for line in values],
+             0, max(cells.values()), 25)
+    heat_labels(ax, positions, [f"Round {number}" for number in range(1, 8)] + ["Undrafted"], 21)
+    ax.xaxis.tick_top()
+    save(fig, name)
+
+
+def snap_lists(name, rows):
+    """The rookies with the most snaps, next to the ones who hardly leave the field."""
+    if not rows:
+        return
+    week = rows[0]["last_week"]
+    steady = [row for row in rows if row["games"] >= week / 2]
+    fig = new_image("Rookies who never sit", f"Through Week {week}. Share counts only the games he played, "
+                                             f"{(week + 1) // 2} or more", ROOKIE_CREDIT)
+    ax = fig.add_axes([0, 0.055, 1, 0.8])
+    ax.set(xlim=(0, 1080), ylim=(1080, 0))
+    ax.axis("off")
+    for left, heading, key, number, group in [
+            (40, "Most snaps", "snaps", "{:,}", rows),
+            (555, "Highest share of snaps", "game_share", "{:.1%}",
+             sorted(steady, key=lambda row: (-row["game_share"], -row["snaps"])))]:
+        ax.text(left + 4, 26, heading, fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
+        for i, row in enumerate(group[:15]):
+            middle = 98 + 66 * i
+            ax.add_patch(Rectangle((left, middle - 30), 485, 60, color=DARK))
+            add_logo(ax, row["team"], left + 36, middle, 48)
+            ax.text(left + 72, middle, f"{row['player']}, {row['position']}", fontproperties=TEXT, fontsize=22,
+                    color=WHITE, va="center")
+            ax.text(left + 468, middle, number.format(row[key]), fontproperties=TEXT, fontsize=24, color=WHITE,
+                    ha="right", va="center")
+    save(fig, name)
+
+
+def rookie_bars(name, rows, title, stats):
+    """One panel per stat: the best rookies as bars, and the average player as a dashed line."""
+    if not rows:
+        return
+    fig = new_image(title, f"Per game, through Week {rows[0]['last_week']}. Dashed line = average at the position",
+                    ROOKIE_CREDIT)
+    for n, (stat, heading) in enumerate(stats.items()):
+        group = [row for row in rows if row["stat"] == stat]
+        if not group:
+            continue
+        ax = fig.add_axes([0.05 + 0.475 * (n % 2), 0.485 - 0.405 * (n // 2), 0.425, 0.335], facecolor=DARK)
+        average = group[0]["average"]
+        longest = max(average, group[0]["value"])
+        ax.set(xlim=(0, longest * 1.2), ylim=(5, 0), xticks=[], yticks=[])
+        ax.spines[:].set_visible(False)
+        ax.set_title(heading, fontproperties=HEADING, fontsize=25, color=YELLOW, loc="left", pad=8)
+        ax.text(1, -0.045, f"Average {average:.1f}", transform=ax.transAxes, fontproperties=TEXT, fontsize=18,
+                color=WHITE, ha="right", va="center")
+        for i, row in enumerate(group):
+            ax.add_patch(Rectangle((0, i + 0.1), row["value"], 0.8, color=GREEN if row["value"] >= average else RED))
+            add_logo(ax, row["team"], longest * 0.065, i + 0.5, 44)
+            for x, text, side in [(0.135, row["player"], "left"), (1.17, f"{row['value']:.1f}", "right")]:
+                ax.text(longest * x, i + 0.52, text, fontproperties=TEXT, fontsize=21, color=WHITE, ha=side, va="center",
+                        zorder=5, path_effects=[withStroke(linewidth=4, foreground=DARK)])
+        ax.axvline(average, color=WHITE, ls="--", lw=3, zorder=4)
     save(fig, name)
 
 
@@ -473,4 +547,24 @@ if __name__ == "__main__":
              "Yards allowed per pass by area",
              {"all_passes": "All", "behind_line": "Behind", "short": "0-9", "medium": "10-19", "deep": "20+",
               "left_side": "Left", "middle": "Middle", "right_side": "Right"}, "{:.1f}", CREDIT)
+
+    # saved as a table so all the rookie queries can use it
+    con.execute("CREATE TEMP TABLE player_snaps AS " + (QUERIES / "player_snaps.sql").read_text())
+    team_map("rookie_teams", run(con, "rookie_teams"), "Who plays their rookies?",
+             "Regulars = 25%+ of snaps. Got in = at least one",
+             {"regulars": "Regulars", "got_in": "Got in", "all_snaps": "All snaps", "offense": "Offense",
+              "defense": "Defense", "special_teams": "Special"}, "{:.0%}", ROOKIE_CREDIT)
+    snap_lists("rookie_snaps", run(con, "rookie_snaps"))
+    versus_average = run(con, "rookie_vs_average")
+    rookie_bars("rookie_offense", versus_average, "Rookies vs. the average",
+                {"qb_passing": "QB: passing yards", "rb_total": "RB: total yards",
+                 "wr_receiving": "WR: receiving yards", "te_receiving": "TE: receiving yards"})
+    rookie_bars("rookie_defense", versus_average, "Rookie defenders vs. average",
+                {"dl_qb_hits": "Linemen: QB hits", "lb_tackles": "Linebackers: tackles",
+                 "db_tackles": "Backs: tackles", "db_passes": "Backs: passes broken up"})
+    quadrant("rookie_picks", run(con, "rookie_picks"), "draft_pick", "season_share",
+             "Who was a steal?", "QB, RB, WR and TE rookies by snaps",
+             "Draft pick", "Share of the offense's snaps this season",
+             ["Worth the pick", "Late-round steals", "Still waiting", "Long shots"], ROOKIE_CREDIT, x_format="{x:.0f}")
+    round_map("rookie_rounds", run(con, "rookie_rounds"))
     con.close()

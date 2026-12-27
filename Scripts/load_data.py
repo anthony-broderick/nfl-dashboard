@@ -54,6 +54,21 @@ QB_GAMES = {
     "rushing_fumbles_lost": "INTEGER", "sack_fumbles_lost": "INTEGER",
 }
 
+SNAPS = {
+    "game_id": "TEXT", "pfr_player_id": "TEXT", "week": "INTEGER", "team": "TEXT",
+    "offense_snaps": "REAL", "offense_pct": "REAL", "defense_snaps": "REAL", "defense_pct": "REAL",
+    "st_snaps": "REAL",
+}
+PLAYERS = {
+    "player_id": "TEXT", "pfr_id": "TEXT", "full_name": "TEXT", "last_name": "TEXT", "team": "TEXT",
+    "position": "TEXT", "status": "TEXT", "rookie": "INTEGER", "draft_pick": "INTEGER", "draft_round": "INTEGER",
+}
+PLAYER_GAMES = {
+    "player_id": "TEXT", "week": "INTEGER", "passing_yards": "INTEGER", "rushing_yards": "INTEGER",
+    "receiving_yards": "INTEGER", "def_tackles_solo": "INTEGER", "def_tackles_with_assist": "INTEGER",
+    "def_tackle_assists": "INTEGER", "def_qb_hits": "INTEGER", "def_pass_defended": "INTEGER",
+}
+
 
 # =======================================
 # Downloading the data with only the columns we need
@@ -97,6 +112,22 @@ ngs = (
     .rename({"player_gsis_id": "passer_id"})
     .select(NGS.keys())
 )
+snaps = nfl.load_snap_counts([SEASON]).filter(pl.col("game_type") == "REG").select(SNAPS.keys())
+rounds = nfl.load_draft_picks([SEASON]).select(pl.col("pick").alias("draft_pick"), pl.col("round").alias("draft_round"))
+players = (
+    nfl.load_rosters([SEASON])
+    .rename({"gsis_id": "player_id", "draft_number": "draft_pick"})
+    .filter(pl.col("player_id").is_not_null())
+    .with_columns((pl.col("rookie_year") == SEASON).fill_null(False).cast(pl.Int64).alias("rookie"))
+    .with_columns(pl.when(pl.col("rookie") == 1).then("draft_pick"))      # older picks belong to older drafts
+    .join(rounds, on="draft_pick", how="left")
+    .select(PLAYERS.keys())
+)
+player_games = (
+    nfl.load_player_stats([SEASON])
+    .filter(pl.col("season_type") == "REG", pl.col("player_id").is_not_null())
+    .select(PLAYER_GAMES.keys())
+)
 games = nfl.load_schedules(list(range(FIRST_GAMES_SEASON, SEASON + 1))).select(GAMES.keys())
 
 
@@ -122,6 +153,9 @@ fill_table("qb_plays", QB_PLAYS, "game_id, play_id", qb_plays)
 fill_table("qb_games", QB_GAMES, "game_id, player_id", qb_games)
 fill_table("ftn_charting", FTN, "game_id, play_id", ftn)
 fill_table("ngs_passing", NGS, "passer_id", ngs)
+fill_table("snaps", SNAPS, "game_id, pfr_player_id", snaps)
+fill_table("players", PLAYERS, "player_id", players)
+fill_table("player_games", PLAYER_GAMES, "player_id, week", player_games)
 fill_table("games", GAMES, "game_id", games)
 
 con.commit()
