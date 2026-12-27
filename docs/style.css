@@ -3,7 +3,7 @@ nav { display: flex; gap: 20px; padding-bottom: 12px; border-bottom: 1px solid #
 nav a[aria-current] { font-weight: bold; color: inherit; text-decoration: none; }
 details { margin: 16px 0; }
 summary { cursor: pointer; }
-tableau-viz { display: block; width: 100%; height: 900px; }
+tableau-viz { display: block; width: 100%; }
 fieldset { display: flex; flex-wrap: wrap; gap: 12px 20px; margin: 12px 0; border: 1px solid #ddd; }
 fieldset input { width: 4em; }
 footer { margin-top: 32px; color: #555; }
