@@ -1,0 +1,9 @@
+.venv/
+nfl.db
+Tables/
+Visuals/
+.DS_Store
+*.json
+.env
+__pycache__/
+.ipynb_checkpoints/
