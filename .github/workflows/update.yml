@@ -38,6 +38,10 @@ jobs:
       - name: Update the Google Sheet
         run: python Scripts/update_sheet.py
 
+      - name: Load Sleeper's predictions
+        continue-on-error: true      # an unofficial feed, so don't let it stop the other charts
+        run: python Scripts/load_sleeper.py
+
       - name: Draw the Data Insights images
         run: python Scripts/make_insights.py
 

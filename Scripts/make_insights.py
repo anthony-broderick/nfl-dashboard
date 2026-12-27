@@ -19,10 +19,12 @@ YELLOW, GREEN, RED = "#ffe27a", "#1f7a45", "#b83232"
 LOGO = 46      # pixels, small enough to leave room for the names
 CREDIT = "Data: nflverse"
 FTN_CREDIT = "Data: nflverse and FTN Data (CC BY-SA 4.0)"
+SLEEPER_CREDIT = "Data: nflverse and Sleeper. Both use the same scoring"
 NGS_CREDIT = "Data: nflverse and NFL Next Gen Stats"
 
 HEADING = font_manager.FontProperties(fname=ASSETS / "fonts" / "CabinSketch-Bold.ttf")
 TEXT = font_manager.FontProperties(fname=ASSETS / "fonts" / "Schoolbell-Regular.ttf")
+LINE = {"lw": 4, "marker": "o", "ms": 11, "mec": DARK, "mew": 2}
 LOGOS = {file.stem: plt.imread(file) for file in (ASSETS / "logos").glob("*.png")}
 
 
@@ -31,35 +33,37 @@ LOGOS = {file.stem: plt.imread(file) for file in (ASSETS / "logos").glob("*.png"
 # =======================================
 def run(con, name):
     """Runs a query file and returns its rows as dictionaries."""
-    con.row_factory = sqlite3.Row
     return [dict(row) for row in con.execute((QUERIES / f"{name}.sql").read_text())]
 
 
-def predict_last_week(con):
-    """Fills last_week_def and last_week_k with what we'd have predicted before last week.
+def predict_past_weeks(con):
+    """Fills past_def_predictions and past_k_predictions with what we'd have predicted each week.
 
-    It hides last week's scores in a copy of the database, so the prediction
-    queries think that week is still coming up. nfl.db itself isn't changed.
+    It works in a copy of the database, from the newest finished week back to the first.
+    Each time it hides one more week of scores, so the prediction queries think that
+    week is still coming up. nfl.db itself isn't changed.
     """
-    season, week = con.execute("""
-        SELECT season, MAX(week) FROM (
-            SELECT season, week FROM games
-            WHERE game_type = 'REG' AND season = (SELECT MAX(season) FROM games)
-            GROUP BY season, week
-            HAVING COUNT(home_score) = COUNT(*)      -- every game is finished
-        )""").fetchone()
-    if week is None:
+    weeks = con.execute("""
+        SELECT season, week FROM games
+        WHERE game_type = 'REG' AND season = (SELECT MAX(season) FROM games)
+        GROUP BY season, week
+        HAVING COUNT(home_score) = COUNT(*)      -- every game is finished
+        ORDER BY week DESC""").fetchall()
+    if not weeks:
         raise SystemExit("No finished week yet, so there is nothing to draw")
 
     past = sqlite3.connect(":memory:")
     con.backup(past)
-    past.execute("UPDATE games SET home_score = NULL, away_score = NULL WHERE season = ? AND week >= ?",
-                 (season, week))
-    for position in ["def", "k"]:
-        cursor = past.execute((QUERIES / f"{position}_predictions.sql").read_text())
-        columns = [col[0] for col in cursor.description]
-        con.execute(f"CREATE TEMP TABLE last_week_{position} ({', '.join(columns)})")
-        con.executemany(f"INSERT INTO last_week_{position} VALUES ({','.join('?' * len(columns))})", cursor)
+    for i, (season, week) in enumerate(weeks):
+        past.execute("UPDATE games SET home_score = NULL, away_score = NULL WHERE season = ? AND week >= ?",
+                     (season, week))
+        for position in ["def", "k"]:
+            cursor = past.execute((QUERIES / f"{position}_predictions.sql").read_text())
+            columns = [col[0] for col in cursor.description]
+            if i == 0:
+                con.execute(f"CREATE TEMP TABLE past_{position}_predictions ({', '.join(columns)})")
+            con.executemany(
+                f"INSERT INTO past_{position}_predictions VALUES ({','.join('?' * len(columns))})", cursor)
     past.close()
 
 
@@ -86,6 +90,15 @@ def add_logo(ax, team, x, y, size):
     ax.plot(x, y, "o", ms=size * 0.72, color=WHITE, mec=BLUE, mew=1.5, zorder=3, clip_on=False)
     picture = OffsetImage(LOGOS[team], zoom=size * 0.6 / 300, resample=True)
     ax.add_artist(AnnotationBbox(picture, (x, y), frameon=False, zorder=3))
+
+
+def style_axes(ax, x_title, y_title):
+    ax.set_xlabel(x_title, fontproperties=TEXT, fontsize=23, color=WHITE, labelpad=8)
+    ax.set_ylabel(y_title, fontproperties=TEXT, fontsize=23, color=WHITE, labelpad=8)
+    ax.tick_params(colors=WHITE, length=0, pad=8)
+    for tick in ax.get_xticklabels() + ax.get_yticklabels():
+        tick.set(fontproperties=TEXT, fontsize=18)
+    ax.spines[:].set_visible(False)
 
 
 def quadrant(name, rows, x, y, title, subtitle, x_title, y_title, corners, credit,
@@ -119,13 +132,72 @@ def quadrant(name, rows, x, y, title, subtitle, x_title, y_title, corners, credi
     ax.xaxis.set_major_formatter(x_format)
     ax.yaxis.set_major_formatter(y_format)
     ax.locator_params(nbins=6, steps=[1, 2, 5, 10])
-    ax.set_xlabel(x_title, fontproperties=TEXT, fontsize=23, color=WHITE, labelpad=8)
-    ax.set_ylabel(y_title, fontproperties=TEXT, fontsize=23, color=WHITE, labelpad=8)
-    ax.tick_params(colors=WHITE, length=0, pad=8)
-    for tick in ax.get_xticklabels() + ax.get_yticklabels():
-        tick.set(fontproperties=TEXT, fontsize=18)
-    ax.spines[:].set_visible(False)
+    style_axes(ax, x_title, y_title)
     save(fig, name)
+
+
+def sleeper_table(name, rows, title):
+    """Last week's predictions from us and Sleeper, with the closer one in green."""
+    if not rows:
+        return
+    rows = [row for row in rows if row["week"] == rows[0]["week"]]      # newest week only
+    us = sum(row["our_miss"] < row["sleeper_miss"] for row in rows)
+    them = sum(row["our_miss"] > row["sleeper_miss"] for row in rows)
+    fig = new_image(title, f"Week {rows[0]['week']} predictions. Green was closer to the real points", SLEEPER_CREDIT)
+    ax = fig.add_axes([0, 0.055, 1, 0.8])
+    ax.set(xlim=(0, 1080), ylim=(1080, 0))
+    ax.axis("off")
+    half = (len(rows) + 1) // 2
+    step = min(900 / half, 62)
+
+    for left, group in [(40, rows[:half]), (555, rows[half:])]:
+        for offset, column in [(296, "Us"), (383, "Sleeper"), (470, "Actual")]:
+            ax.text(left + offset, 34, column, fontproperties=TEXT, fontsize=18, color=WHITE, ha="right", va="center")
+        for i, row in enumerate(group):
+            middle = 60 + step * (i + 0.5)
+            ax.add_patch(Rectangle((left, middle - step / 2 + 2), 485, step - 4, color=DARK))
+            add_logo(ax, row["team"], left + 32, middle, min(step * 0.92, 46))
+            ax.text(left + 62, middle, row["name"], fontproperties=TEXT, fontsize=19, color=WHITE, va="center")
+            for offset, key, closer in [(300, "ours", row["our_miss"] < row["sleeper_miss"]),
+                                        (386, "sleeper", row["our_miss"] > row["sleeper_miss"])]:
+                if closer:
+                    ax.add_patch(Rectangle((left + offset - 70, middle - step / 2 + 7), 76, step - 14, color=GREEN))
+                ax.text(left + offset - 4, middle, f"{row[key]:.1f}", fontproperties=TEXT, fontsize=21, color=WHITE,
+                        ha="right", va="center")
+            ax.text(left + 468, middle, f"{row['actual']:.0f}", fontproperties=TEXT, fontsize=21, color=WHITE,
+                    ha="right", va="center")
+
+    ax.add_patch(Rectangle((40, 1000), 1000, 68, facecolor="none", edgecolor=WHITE, lw=2, ls="--"))
+    ax.text(64, 1034, "Who was closer?", fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
+    ax.text(1016, 1034, f"Us {us}, Sleeper {them}, tied {len(rows) - us - them}", fontproperties=TEXT, fontsize=25,
+            color=WHITE, ha="right", va="center")
+    save(fig, name)
+
+
+def sleeper_season(name, rows):
+    """How far off we and Sleeper were each week, on average."""
+    if not rows:
+        return
+    fig = new_image("Us vs. Sleeper", "How many points each prediction was off. Lower is better", SLEEPER_CREDIT)
+    for bottom, position, heading in [(0.49, "DEF", "Defenses"), (0.105, "K", "Kickers")]:
+        group = [row for row in rows if row["position"] == position]
+        weeks = sorted({row["week"] for row in group})
+        ax = fig.add_axes([0.13, bottom, 0.81, 0.31], facecolor=DARK)
+        shown = []
+        for key, label, color, dashes in [("sleeper_miss", "Sleeper", WHITE, "-"), ("our_miss", "Us", YELLOW, "--")]:
+            values = [average([row[key] for row in group if row["week"] == week]) for week in weeks]
+            season = average([row[key] for row in group])
+            ax.plot(weeks, values, dashes, color=color, label=f"{label} ({season:.2f} for the season)", **LINE)
+            shown += values
+        week_axes(ax, shown, "Average miss")
+        ax.set_title(heading, fontproperties=HEADING, fontsize=30, color=YELLOW, loc="left", pad=8)
+        if position == "DEF":
+            ax.set_xlabel("")
+    save(fig, name)
+
+
+def average(values):
+    return sum(values) / len(values)
 
 
 def add_names(fig, ax, points):
@@ -160,6 +232,7 @@ def results(name, rows, title, credit):
     """Two lists side by side: who beat our prediction and who fell short."""
     if not rows:
         return
+    rows = [row for row in rows if row["week"] == rows[0]["week"]]      # newest week only
     miss = sum(abs(row["difference"]) for row in rows) / len(rows)
     fig = new_image(title, f"Week {rows[0]['week']} predicted vs. real points. Average miss: {miss:.1f}", credit)
     over = [row for row in rows if row["difference"] >= 0]
@@ -167,7 +240,7 @@ def results(name, rows, title, credit):
     ax = fig.add_axes([0, 0.055, 1, 0.8])
     ax.set(xlim=(0, 1080), ylim=(1080, 0))
     ax.axis("off")
-    step = min(980 / max(len(over), len(under)), 62)
+    step = min(890 / max(len(over), len(under)), 62)
 
     for left, heading, group in [(40, "Overperformed", over), (555, "Underperformed", under)]:
         ax.text(left + 6, 22, heading, fontproperties=HEADING, fontsize=32, color=YELLOW, va="center")
@@ -184,6 +257,43 @@ def results(name, rows, title, credit):
                                   (468, f"{row['difference']:+.1f}")]:
                 ax.text(left + offset, middle, value, fontproperties=TEXT, fontsize=21, color=WHITE,
                         ha="right", va="center")
+
+    predicted, actual = sum(row["predicted"] for row in rows), sum(row["actual"] for row in rows)
+    ax.add_patch(Rectangle((40, 1000), 1000, 68, facecolor="none", edgecolor=WHITE, lw=2, ls="--"))
+    ax.text(64, 1034, "Total", fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
+    for x, text in [(400, f"Predicted {predicted:.1f}"), (670, f"Actual {actual:.0f}"),
+                    (1016, f"Difference {actual - predicted:+.1f}")]:
+        ax.text(x, 1034, text, fontproperties=TEXT, fontsize=25, color=WHITE, ha="right", va="center")
+    save(fig, name)
+
+
+def week_axes(ax, values, y_title):
+    """Finishes a chart with weeks along the bottom and two labeled lines."""
+    room = max(values) - min(values)
+    ax.set_ylim(max(0, min(values) - room * 0.3), max(values) + room * 0.3)
+    ax.legend(loc="upper center", ncols=2, prop=TEXT, labelcolor=WHITE, frameon=False, handlelength=2.6)
+    plt.setp(ax.get_legend().get_texts(), fontsize=24)
+    ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True, nbins=9))
+    ax.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(nbins=6))
+    ax.grid(axis="y", color=WHITE, alpha=0.18, lw=1)
+    ax.set_axisbelow(True)
+    style_axes(ax, "Week", y_title)
+
+
+def weekly_totals(name, rows, title, credit):
+    """Two lines: all the points we predicted each week, and all the points really scored."""
+    if not rows:
+        return
+    weeks = sorted({row["week"] for row in rows})
+    totals = {key: [sum(row[key] for row in rows if row["week"] == week) for week in weeks]
+              for key in ["predicted", "actual"]}
+    season = {key: sum(values) for key, values in totals.items()}
+    fig = new_image(title, f"Season so far: {season['predicted']:,.0f} predicted, {season['actual']:,.0f} actual", credit)
+    ax = fig.add_axes([0.13, 0.115, 0.81, 0.725], facecolor=DARK)
+
+    for key, color, dashes in [("actual", WHITE, "-"), ("predicted", YELLOW, "--")]:
+        ax.plot(weeks, totals[key], dashes, color=color, label=key.capitalize(), **LINE)
+    week_axes(ax, totals["predicted"] + totals["actual"], "Total fantasy points")
     save(fig, name)
 
 
@@ -192,11 +302,24 @@ def results(name, rows, title, credit):
 # =======================================
 if __name__ == "__main__":
     con = sqlite3.connect(FOLDER / "nfl.db")
-    predict_last_week(con)
+    con.row_factory = sqlite3.Row
+    predict_past_weeks(con)
 
-    results("def_results", run(con, "def_results"), "Defenses: hits and misses", CREDIT)
-    results("k_results", run(con, "k_results"), "Kickers: hits and misses",
-            CREDIT + ". Teams that switched kickers are left out")
+    switched = CREDIT + ". Teams that switched kickers are left out"
+    for name in ["def_results", "k_results"]:      # saved as tables so vs_sleeper.sql can use them
+        con.execute(f"CREATE TEMP TABLE {name} AS " + (QUERIES / f"{name}.sql").read_text())
+    defenses, kickers = [[dict(row) for row in con.execute(f"SELECT * FROM {name}")]
+                         for name in ["def_results", "k_results"]]
+    results("def_results", defenses, "Defenses: hits and misses", CREDIT)
+    results("k_results", kickers, "Kickers: hits and misses", switched)
+    weekly_totals("def_weekly", defenses, "Defenses, week by week", CREDIT)
+    weekly_totals("k_weekly", kickers, "Kickers, week by week", switched)
+
+    if con.execute("SELECT 1 FROM sqlite_master WHERE name = 'sleeper_projections'").fetchone():
+        versus = run(con, "vs_sleeper")
+        sleeper_season("vs_sleeper", versus)
+        sleeper_table("def_vs_sleeper", [row for row in versus if row["position"] == "DEF"], "Defenses: us vs. Sleeper")
+        sleeper_table("k_vs_sleeper", [row for row in versus if row["position"] == "K"], "Kickers: us vs. Sleeper")
 
     # 14 dropbacks a week is the NFL's own cutoff for its passing leaders
     qbs = run(con, "qb_hit_rate")
