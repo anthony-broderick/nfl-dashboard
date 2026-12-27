@@ -8,7 +8,7 @@ nav { display: flex; gap: 28px; font-size: 1.5rem; padding-bottom: 12px; border-
 nav a { text-decoration: none; }
 nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
 nav.positions { font-size: 1.3rem; padding: 12px 0; }
-.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 370px), 1fr)); gap: 24px; }
 figure { margin: 0; }
 img { display: block; width: 100%; height: auto; border: 2px dashed #fff; box-sizing: border-box; }
 details { margin: 16px 0; }
