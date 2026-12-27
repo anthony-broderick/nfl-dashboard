@@ -16,7 +16,7 @@ WITH
 -- expected stats below. If you change a default here, change it in Tableau and k.html too
 scoring AS (
     SELECT 3.0 AS per_fg_0_39, 4.0 AS per_fg_40_49, 5.0 AS per_fg_50_up,
-           1.0 AS per_xp, -1.0 AS per_fg_missed, 0.0 AS per_xp_missed
+           1.0 AS per_xp, 0.0 AS per_fg_missed, 0.0 AS per_xp_missed
 ),
 
 -- The week to predict: the first one with an unplayed game (or the last week if none are left)

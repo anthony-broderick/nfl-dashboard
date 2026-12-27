@@ -13,6 +13,7 @@ WITH
 scoring AS (
     SELECT 1.0 AS per_sack, 2.0 AS per_int, 2.0 AS per_fumble,
            6.0 AS per_td, 2.0 AS per_safety, 2.0 AS per_block,
+           2.0 AS per_xp_return,      -- returning the other team's extra point or 2-point try
            -- points allowed
            10.0 AS allow_0, 7.0 AS allow_1_6, 4.0 AS allow_7_13, 1.0 AS allow_14_20,
            0.0 AS allow_21_27, -1.0 AS allow_28_34, -4.0 AS allow_35_up
@@ -104,12 +105,13 @@ recoveries AS (
            OR play_type IN ('kickoff', 'punt', 'field_goal', 'extra_point'))
 ),
 
--- Safeties and blocked kicks (punts, field goals and extra points)
+-- Safeties, blocked kicks (punts, field goals and extra points) and returned extra points
 rare_plays AS (
     SELECT SUM(safety = 1) AS safeties,
            SUM(COALESCE(punt_blocked, 0) = 1
                OR COALESCE(field_goal_result, '') = 'blocked'
-               OR COALESCE(extra_point_result, '') = 'blocked') AS blocks
+               OR COALESCE(extra_point_result, '') = 'blocked') AS blocks,
+           SUM(COALESCE(defensive_two_point_conv, 0)) AS xp_returns
     FROM past_plays
 ),
 
@@ -123,7 +125,8 @@ league AS (
            (SELECT total FROM recoveries) * 1.0 / SUM(d.games) AS recoveries_per_game,
            (SELECT SUM(tds) FROM dst_tds) * 1.0 / SUM(d.games) AS tds_per_game,
            (SELECT safeties FROM rare_plays) * 1.0 / SUM(d.games) AS safeties_per_game,
-           (SELECT blocks FROM rare_plays) * 1.0 / SUM(d.games) AS blocks_per_game
+           (SELECT blocks FROM rare_plays) * 1.0 / SUM(d.games) AS blocks_per_game,
+           (SELECT xp_returns FROM rare_plays) * 1.0 / SUM(d.games) AS xp_returns_per_game
     FROM def_totals d
 ),
 
@@ -206,6 +209,7 @@ expected AS (
            l.recoveries_per_game AS fumbles,
            l.safeties_per_game AS safeties,
            l.blocks_per_game AS blocks,
+           l.xp_returns_per_game AS xp_returns,
            d.tds,
            a.chance_0, a.chance_1_6, a.chance_7_13, a.chance_14_20,
            a.chance_21_27, a.chance_28_34, a.chance_35_up
@@ -226,6 +230,7 @@ SELECT e.team,
              + e.tds * s.per_td
              + e.safeties * s.per_safety
              + e.blocks * s.per_block
+             + e.xp_returns * s.per_xp_return
              + e.chance_0 * s.allow_0
              + e.chance_1_6 * s.allow_1_6
              + e.chance_7_13 * s.allow_7_13
@@ -251,7 +256,8 @@ SELECT e.team,
        ROUND(e.blitz_sack_rate, 4) AS sack_rate_blitz,
        ROUND(e.other_sack_rate, 4) AS sack_rate_no_blitz,
        ROUND(e.opp_blitz_sack_rate, 4) AS opp_sacked_rate_blitz,
-       ROUND(e.opp_other_sack_rate, 4) AS opp_sacked_rate_no_blitz
+       ROUND(e.opp_other_sack_rate, 4) AS opp_sacked_rate_no_blitz,
+       ROUND(e.xp_returns, 4) AS extra_points_returned
 FROM expected e
 CROSS JOIN scoring s
 ORDER BY predicted_points DESC, e.team;

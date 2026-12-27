@@ -21,6 +21,7 @@ PLAYS = {
     "fumbled_1_team": "TEXT", "fumble_recovery_1_team": "TEXT",
     "touchdown": "INTEGER", "td_team": "TEXT", "safety": "INTEGER",
     "punt_blocked": "INTEGER", "field_goal_result": "TEXT", "extra_point_result": "TEXT",
+    "defensive_two_point_conv": "INTEGER",
     "down": "INTEGER", "yardline_100": "INTEGER", "fixed_drive": "INTEGER", "kick_distance": "INTEGER",
 }
 KICKS = {
