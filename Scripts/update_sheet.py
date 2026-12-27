@@ -7,7 +7,7 @@ SHEET_ID = "1khEb7gK_DpMH5u2MtL26LnrPuTLqLZ9E9CwYXHLK6Qw"
 FOLDER = Path(__file__).resolve().parent.parent      # the NFL folder
 
 # Each query file fills the tab with the same name
-QUERIES = ["qb_hit_rate"]
+QUERIES = ["qb_hit_rate", "team_blitz_rate"]
 
 # Connect to the Google Sheet and the database
 gc = gspread.service_account()        # reads the key from ~/.config/gspread
