@@ -6,6 +6,7 @@ import matplotlib
 matplotlib.use("Agg")       # draw straight to files, no window needed
 import matplotlib.pyplot as plt
 from matplotlib import font_manager
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.offsetbox import AnnotationBbox, OffsetImage
 from matplotlib.patches import Rectangle
 from matplotlib.patheffects import withStroke
@@ -26,6 +27,7 @@ NGS_CREDIT = "Data: nflverse and NFL Next Gen Stats"
 HEADING = font_manager.FontProperties(fname=ASSETS / "fonts" / "CabinSketch-Bold.ttf")
 TEXT = font_manager.FontProperties(fname=ASSETS / "fonts" / "Schoolbell-Regular.ttf")
 LINE = {"lw": 4, "marker": "o", "ms": 11, "mec": DARK, "mew": 2}
+HEAT = LinearSegmentedColormap.from_list("heat", ["#1f4a70", "#6f8f8c", YELLOW])      # low to high
 LOGOS = {file.stem: plt.imread(file) for file in (ASSETS / "logos").glob("*.png")}
 
 
@@ -90,7 +92,7 @@ def add_logo(ax, team, x, y, size):
     """Puts a team logo on a white circle, so dark logos show up on the blue."""
     ax.plot(x, y, "o", ms=size * 0.72, color=WHITE, mec=BLUE, mew=1.5, zorder=3, clip_on=False)
     picture = OffsetImage(LOGOS[team], zoom=size * 0.6 / 300, resample=True)
-    ax.add_artist(AnnotationBbox(picture, (x, y), frameon=False, zorder=3))
+    ax.add_artist(AnnotationBbox(picture, (x, y), frameon=False, zorder=3, annotation_clip=False))
 
 
 def style_axes(ax, x_title, y_title):
@@ -134,6 +136,96 @@ def quadrant(name, rows, x, y, title, subtitle, x_title, y_title, corners, credi
     ax.yaxis.set_major_formatter(y_format)
     ax.locator_params(nbins=6, steps=[1, 2, 5, 10])
     style_axes(ax, x_title, y_title)
+    save(fig, name)
+
+
+def heat_map(ax, values, texts, low, high, size):
+    """Colors a grid from low (dark) to high (yellow) and writes the number in each box.
+
+    A value of None leaves the box empty.
+    """
+    for i, line in enumerate(values):
+        for j, value in enumerate(line):
+            if value is None:
+                continue
+            level = min(max((value - low) / (high - low), 0), 1)
+            ax.add_patch(Rectangle((j, i), 1, 1, facecolor=HEAT(level), edgecolor=BLUE, lw=2.5))
+            ax.text(j + 0.5, i + 0.52, texts[i][j], fontproperties=TEXT, fontsize=size,
+                    color="#0b2236" if level > 0.45 else WHITE, ha="center", va="center")
+    ax.set(xlim=(0, len(values[0])), ylim=(len(values), 0), facecolor=BLUE)
+    ax.tick_params(colors=WHITE, length=0)
+    ax.spines[:].set_visible(False)
+
+
+def heat_labels(ax, columns, rows, size):
+    """Writes the column names under the grid and the row names to its left."""
+    ax.set_xticks([j + 0.5 for j in range(len(columns))], columns, fontproperties=TEXT, fontsize=size)
+    ax.set_yticks([i + 0.5 for i in range(len(rows))], rows, fontproperties=TEXT, fontsize=size)
+
+
+def fourth_down_map(name, rows):
+    """Three football fields: how often teams go for it, punt and kick from each spot."""
+    if not rows:
+        return
+    fig = new_image("What happens on 4th down?",
+                    f"How often teams pick each option, through Week {rows[0]['last_week']}", CREDIT)
+    cells = {(row["distance"], row["field_zone"]): row for row in rows}
+    for bottom, key, heading in [(0.635, "go_rate", "Go for it"), (0.363, "punt_rate", "Punt"),
+                                 (0.091, "field_goal_rate", "Field goal")]:
+        ax = fig.add_axes([0.13, bottom, 0.81, 0.19])
+        values = [[cells[i, j][key] if (i, j) in cells else None for j in range(10)] for i in range(5)]
+        texts = [[f"{value:.0%}" if value is not None else "" for value in line] for line in values]
+        heat_map(ax, values, texts, 0, 1, 19)
+        heat_labels(ax, [], ["4th & 1", "2-3", "4-6", "7-10", "11+"], 19)
+        # yard lines, like on the field
+        ax.set_xticks(range(11), ["Own\ngoal", 10, 20, 30, 40, 50, 40, 30, 20, 10, "Opp.\ngoal"],
+                      fontproperties=TEXT, fontsize=17)
+        ax.set_title(heading, fontproperties=HEADING, fontsize=26, color=YELLOW, loc="left", pad=6)
+    save(fig, name)
+
+
+def team_map(name, rows, title, subtitle, columns, number, credit):
+    """One row per team. Each column has its own color scale, so its highest number is the brightest."""
+    if not rows:
+        return
+    fig = new_image(title, f"{subtitle}, through Week {max(row['last_week'] for row in rows)}", credit)
+    ax = fig.add_axes([0.16, 0.05, 0.78, 0.775])
+    levels, texts = [], []
+    for row in rows:
+        levels.append([])
+        texts.append([])
+        for key in columns:
+            values = [other[key] for other in rows if other[key] is not None]
+            missing = row[key] is None
+            levels[-1].append(None if missing else (row[key] - min(values)) / ((max(values) - min(values)) or 1))
+            texts[-1].append("" if missing else number.format(row[key]))
+    heat_map(ax, levels, texts, 0, 1, 17)
+    heat_labels(ax, columns.values(), [row["team"] for row in rows], 18)
+    ax.xaxis.tick_top()
+    ax.tick_params(axis="y", pad=44)
+    for i, row in enumerate(rows):
+        add_logo(ax, row["team"], -0.045 * len(columns), i + 0.5, 36)
+    save(fig, name)
+
+
+def throw_maps(name, rows):
+    """A small field for each quarterback, with the share of his passes that go to each spot."""
+    if not rows:
+        return
+    first, last = [row["qb"].split(".", 1)[-1] for row in (rows[0], rows[-1])]
+    fig = new_image("Where do QBs throw?", f"{first} to {last}. Share of passes by yards downfield, through Week "
+                                           f"{max(row['last_week'] for row in rows)}", CREDIT)
+    top = max(row["share"] for row in rows)
+    for n, passer in enumerate(dict.fromkeys(row["passer_id"] for row in rows)):
+        throws = [row for row in rows if row["passer_id"] == passer]
+        cells = {(row["depth"], row["side"]): row["share"] for row in throws}
+        ax = fig.add_axes([0.105 + 0.222 * (n % 4), 0.67 - 0.196 * (n // 4), 0.2, 0.135])
+        values = [[cells.get((depth, side), 0) for side in ["left", "middle", "right"]] for depth in range(4)]
+        heat_map(ax, values, [[f"{value:.0%}" for value in line] for line in values], 0, top, 17)
+        heat_labels(ax, ["Left", "Middle", "Right"] if n >= 12 else [],
+                    ["20+", "10-19", "0-9", "Behind"] if n % 4 == 0 else [], 15)
+        add_logo(ax, throws[0]["team"], 0.24, -0.45, 40)
+        ax.text(0.57, -0.42, throws[0]["qb"], fontproperties=TEXT, fontsize=20, color=WHITE, va="center")
     save(fig, name)
 
 
@@ -349,6 +441,21 @@ if __name__ == "__main__":
              "Passes thrown into tight coverage", "Expected points added per dropback",
              ["Safe and good", "Risky and good", "Safe but struggling", "Risky and struggling"],
              NGS_CREDIT, y_format="{x:+.2f}")
+    quadrant("qb_deep", run(con, "qb_deep"), "deep_rate", "cpoe",
+             "Who has the best arm?", "Deep throws and accuracy",
+             "Passes thrown 20+ yards downfield", "Completion rate above expected",
+             ["Safe and sharp", "Accurate gunslingers", "Short and shaky", "Bombs away"],
+             CREDIT, y_format="{x:+.0%}")
+    throws = run(con, "qb_throws")
+    names = list(dict.fromkeys(row["passer_id"] for row in throws))      # already in order of last name
+    for number, half in enumerate([names[:16], names[16:]], 1):
+        throw_maps(f"qb_throws_{number}", [row for row in throws if row["passer_id"] in half])
+
+    quadrant("team_epa", run(con, "team_epa"), "offense_epa", "defense_epa",
+             "Who is really good?", "Points added per play on each side of the ball",
+             "Offense: points added per play", "Defense: points saved per play",
+             ["All defense", "Contenders", "Long season", "All offense"], CREDIT,
+             x_format="{x:+.2f}", y_format="{x:+.2f}")
     quadrant("team_blitz", run(con, "team_blitz_rate"), "blitz_rate", "sack_rate_blitzed",
              "Whose blitz gets home?", "Every defense's blitzes and sacks",
              "How often they blitz", "Blitzes that end in a sack",
@@ -357,4 +464,13 @@ if __name__ == "__main__":
              "Who finishes drives?", "Every offense inside the 20",
              "Red zone trips per game", "Trips that end in a touchdown",
              ["Rare but deadly", "Touchdown machines", "Stuck in the mud", "Kicker's best friend"], CREDIT, x_format="{x:.1f}")
+    fourth_down_map("fourth_down", run(con, "fourth_down"))
+    team_map("fourth_down_teams", run(con, "fourth_down_teams"), "Who goes for it on 4th?",
+             "How often they go for it",
+             {"anywhere": "All", "own_side": "Own 1-39", "midfield": "Midfield", "field_goal_range": "Opp. 40-21",
+              "red_zone": "Red zone", "short_yardage": "1-2 to go"}, "{:.0%}", CREDIT)
+    team_map("pass_defense", run(con, "pass_defense"), "Where can you throw on them?",
+             "Yards allowed per pass by area",
+             {"all_passes": "All", "behind_line": "Behind", "short": "0-9", "medium": "10-19", "deep": "20+",
+              "left_side": "Left", "middle": "Middle", "right_side": "Right"}, "{:.1f}", CREDIT)
     con.close()

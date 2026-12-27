@@ -24,6 +24,8 @@ PLAYS = {
     "defensive_two_point_conv": "INTEGER",
     "down": "INTEGER", "yardline_100": "INTEGER", "fixed_drive": "INTEGER", "kick_distance": "INTEGER",
     "qb_epa": "REAL", "rusher_player_id": "TEXT", "pass_touchdown": "INTEGER", "rush_touchdown": "INTEGER",
+    "ydstogo": "INTEGER", "pass_location": "TEXT", "air_yards": "INTEGER", "passing_yards": "INTEGER",
+    "cpoe": "REAL", "epa": "REAL",
 }
 KICKS = {
     "game_id": "TEXT", "play_id": "INTEGER", "season": "INTEGER", "week": "INTEGER",
