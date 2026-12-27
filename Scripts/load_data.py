@@ -6,56 +6,61 @@ import polars as pl
 
 FOLDER = Path(__file__).resolve().parent.parent      # the NFL folder
 SEASON = 2026
+FIRST_GAMES_SEASON = 2015      # older games show how betting lines turn into points allowed
 
 
 # =======================================
-# Columns list
+# Columns list (SQL column name: type)
 # =======================================
-play_cols = ["game_id", "play_id", "season", "season_type", "week", "posteam",
-             "passer_id", "passer", "qb_dropback", "sack", "qb_hit", "defteam"]
-ftn_cols = ["nflverse_game_id", "nflverse_play_id", "n_blitzers"]
+PLAYS = {
+    "game_id": "TEXT", "play_id": "INTEGER", "season": "INTEGER", "season_type": "TEXT",
+    "week": "INTEGER", "posteam": "TEXT", "defteam": "TEXT", "play_type": "TEXT",
+    "passer_id": "TEXT", "passer": "TEXT", "qb_dropback": "INTEGER", "sack": "INTEGER",
+    "qb_hit": "INTEGER", "interception": "INTEGER", "fumble_lost": "INTEGER",
+    "fumbled_1_team": "TEXT", "fumble_recovery_1_team": "TEXT",
+    "touchdown": "INTEGER", "td_team": "TEXT", "safety": "INTEGER",
+    "punt_blocked": "INTEGER", "field_goal_result": "TEXT", "extra_point_result": "TEXT",
+}
+FTN = {"game_id": "TEXT", "play_id": "INTEGER", "n_blitzers": "INTEGER"}
+GAMES = {
+    "game_id": "TEXT", "season": "INTEGER", "game_type": "TEXT", "week": "INTEGER",
+    "gameday": "TEXT", "home_team": "TEXT", "away_team": "TEXT",
+    "home_score": "INTEGER", "away_score": "INTEGER",
+    "spread_line": "REAL", "total_line": "REAL",
+}
 
 
 # =======================================
 # Downloading the data with only the columns we need
 # =======================================
+plays = nfl.load_pbp([SEASON]).select(PLAYS.keys()).with_columns(pl.col("play_id").cast(pl.Int64))
+ftn = (
+    nfl.load_ftn_charting([SEASON])
+    .rename({"nflverse_game_id": "game_id", "nflverse_play_id": "play_id"})
+    .select(FTN.keys())
+)
+games = nfl.load_schedules(list(range(FIRST_GAMES_SEASON, SEASON + 1))).select(GAMES.keys())
 
-plays = nfl.load_pbp([SEASON]).select(play_cols).with_columns(pl.col("play_id").cast(pl.Int64))
-ftn = nfl.load_ftn_charting([SEASON]).select(ftn_cols)
 
 # =======================================
-# SQL portion of creating tables
+# Rebuild each table and fill it
 # =======================================
-
-# Create the tables if they don't exist yet
 con = sqlite3.connect(FOLDER / "nfl.db")
-con.executescript("""
-CREATE TABLE IF NOT EXISTS plays (
-    game_id TEXT, play_id INTEGER, season INTEGER, season_type TEXT,
-    week INTEGER, posteam TEXT, passer_id TEXT, passer TEXT,
-    qb_dropback INTEGER, sack INTEGER, qb_hit INTEGER, defteam TEXT,
-    PRIMARY KEY (game_id, play_id)
-);
-CREATE TABLE IF NOT EXISTS ftn_charting (
-    game_id TEXT, play_id INTEGER, n_blitzers INTEGER,
-    PRIMARY KEY (game_id, play_id)
-);
-""")
 
-# =======================================
-# Update and replace values
-# =======================================
 
-# Add new plays and update existing ones
-con.executemany("INSERT OR REPLACE INTO plays VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", plays.rows())
-con.executemany("INSERT OR REPLACE INTO ftn_charting VALUES (?,?,?)", ftn.rows())
+def fill_table(name, columns, key, data):
+    # Everything is downloaded again each run, so it's safe to start the table over
+    column_list = ", ".join(f"{col} {kind}" for col, kind in columns.items())
+    con.execute(f"DROP TABLE IF EXISTS {name}")
+    con.execute(f"CREATE TABLE {name} ({column_list}, PRIMARY KEY ({key}))")
+    marks = ",".join("?" * len(columns))
+    con.executemany(f"INSERT INTO {name} VALUES ({marks})", data.rows())
+    print(name, con.execute(f"SELECT COUNT(*) FROM {name}").fetchone()[0])
+
+
+fill_table("plays", PLAYS, "game_id, play_id", plays)
+fill_table("ftn_charting", FTN, "game_id, play_id", ftn)
+fill_table("games", GAMES, "game_id", games)
+
 con.commit()
-
-
-# =======================================
-# Printing count and closing connection
-# =======================================
-
-for table in ["plays", "ftn_charting"]:
-    print(table, con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
 con.close()

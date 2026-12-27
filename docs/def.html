@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DEF | NFL Fantasy Cheat Sheet</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="def.html" aria-current="page">DEF</a>
+    <a href="qb.html">QB</a>
+  </nav>
+  <h1>Defenses (DEF)</h1>
+
+  <!-- predicted points -->
+  <h2>Which defenses will score the most this week?</h2>
+  <tableau-viz id="def-rankings" src="https://public.tableau.com/views/DEFPredictions/DEFRankings" hide-tabs toolbar="bottom"></tableau-viz>
+  <details>
+    <summary>Scoring settings</summary>
+    <form id="scoring">
+      <fieldset>
+        <legend>Points for each</legend>
+        <label>Sack <input type="number" step="any" data-parameter="Sack" value="1"></label>
+        <label>Interception <input type="number" step="any" data-parameter="Interception" value="2"></label>
+        <label>Fumble Recovery <input type="number" step="any" data-parameter="Fumble Recovery" value="2"></label>
+        <label>Touchdown <input type="number" step="any" data-parameter="Touchdown" value="6"></label>
+        <label>Safety <input type="number" step="any" data-parameter="Safety" value="2"></label>
+        <label>Blocked Kick <input type="number" step="any" data-parameter="Blocked Kick" value="2"></label>
+      </fieldset>
+      <fieldset>
+        <legend>Points for points allowed</legend>
+        <label>0 <input type="number" step="any" data-parameter="Allow 0" value="10"></label>
+        <label>1-6 <input type="number" step="any" data-parameter="Allow 1-6" value="7"></label>
+        <label>7-13 <input type="number" step="any" data-parameter="Allow 7-13" value="4"></label>
+        <label>14-20 <input type="number" step="any" data-parameter="Allow 14-20" value="1"></label>
+        <label>21-27 <input type="number" step="any" data-parameter="Allow 21-27" value="0"></label>
+        <label>28-34 <input type="number" step="any" data-parameter="Allow 28-34" value="-1"></label>
+        <label>35+ <input type="number" step="any" data-parameter="Allow 35+" value="-4"></label>
+      </fieldset>
+      <button type="reset">Reset to default</button>
+      <span id="scoring-status" role="status"></span>
+    </form>
+  </details>
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+  <script type="module" src="scoring.js"></script>
+  <details>
+    <summary>How the prediction works</summary>
+    <ul>
+      <li><strong>Sacks:</strong> how often the defense blitzes, and how often both teams' plays end in a sack with and without a blitz.</li>
+      <li><strong>Interceptions:</strong> how often the defense makes them and the opponent throws them.</li>
+      <li><strong>Points allowed:</strong> what defenses scored in past games where the betting line expected a similar score.</li>
+      <li><strong>Touchdowns and fumbles:</strong> close to the league average for every team, because they are mostly luck. Safeties and blocked kicks work the same way.</li>
+    </ul>
+  </details>
+
+  <!-- team blitz rate -->
+  <h2>Which teams blitz the most and is it effective?</h2>
+  <div class='tableauPlaceholder' id='viz1798383562206' style='position: relative'><noscript><a href='#'><img alt='WHICH TEAMS BLITZ THE MOST AND IS IT EFFECTIVE?(Weeks 1-15) ' src='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Te&#47;TeamBlitzRate&#47;TeamBlitzRate&#47;1_rss.png' style='border: none' /></a></noscript><object class='tableauViz'  style='display:none;'><param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' /> <param name='embed_code_version' value='3' /> <param name='site_root' value='' /><param name='name' value='TeamBlitzRate&#47;TeamBlitzRate' /><param name='tabs' value='no' /><param name='toolbar' value='yes' /><param name='static_image' value='https:&#47;&#47;public.tableau.com&#47;static&#47;images&#47;Te&#47;TeamBlitzRate&#47;TeamBlitzRate&#47;1.png' /> <param name='animate_transition' value='yes' /><param name='display_static_image' value='yes' /><param name='display_spinner' value='yes' /><param name='display_overlay' value='yes' /><param name='display_count' value='yes' /><param name='language' value='en-US' /></object></div>                <script type='text/javascript'>                    var divElement = document.getElementById('viz1798383562206');                    var vizElement = divElement.getElementsByTagName('object')[0];                    vizElement.style.width='100%';vizElement.style.height=(divElement.offsetWidth*0.75)+'px';                    var scriptElement = document.createElement('script');                    scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';                    vizElement.parentNode.insertBefore(scriptElement, vizElement);                </script>
+  <footer>Data: nflverse and FTN Data (CC BY-SA 4.0)</footer>
+</body>
+</html>
