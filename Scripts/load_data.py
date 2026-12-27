@@ -7,6 +7,7 @@ import polars as pl
 FOLDER = Path(__file__).resolve().parent.parent      # the NFL folder
 SEASON = 2026
 FIRST_GAMES_SEASON = 2015      # older games show how betting lines turn into points allowed
+FIRST_KICKS_SEASON = SEASON - 3      # one season is too few kicks to judge a kicker
 
 
 # =======================================
@@ -20,6 +21,12 @@ PLAYS = {
     "fumbled_1_team": "TEXT", "fumble_recovery_1_team": "TEXT",
     "touchdown": "INTEGER", "td_team": "TEXT", "safety": "INTEGER",
     "punt_blocked": "INTEGER", "field_goal_result": "TEXT", "extra_point_result": "TEXT",
+    "down": "INTEGER", "yardline_100": "INTEGER", "fixed_drive": "INTEGER", "kick_distance": "INTEGER",
+}
+KICKS = {
+    "game_id": "TEXT", "play_id": "INTEGER", "season": "INTEGER", "week": "INTEGER",
+    "posteam": "TEXT", "kicker_player_id": "TEXT", "kicker_player_name": "TEXT",
+    "kick_distance": "INTEGER", "field_goal_result": "TEXT", "extra_point_result": "TEXT",
 }
 FTN = {"game_id": "TEXT", "play_id": "INTEGER", "n_blitzers": "INTEGER"}
 GAMES = {
@@ -34,6 +41,13 @@ GAMES = {
 # Downloading the data with only the columns we need
 # =======================================
 plays = nfl.load_pbp([SEASON]).select(PLAYS.keys()).with_columns(pl.col("play_id").cast(pl.Int64))
+kicks = (
+    nfl.load_pbp(list(range(FIRST_KICKS_SEASON, SEASON + 1)))
+    .filter(pl.col("play_type").is_in(["field_goal", "extra_point"]), pl.col("season_type") == "REG",
+            pl.col("kicker_player_id").is_not_null())
+    .select(KICKS.keys())
+    .with_columns(pl.col("play_id").cast(pl.Int64))
+)
 ftn = (
     nfl.load_ftn_charting([SEASON])
     .rename({"nflverse_game_id": "game_id", "nflverse_play_id": "play_id"})
@@ -59,6 +73,7 @@ def fill_table(name, columns, key, data):
 
 
 fill_table("plays", PLAYS, "game_id, play_id", plays)
+fill_table("kicks", KICKS, "game_id, play_id", kicks)
 fill_table("ftn_charting", FTN, "game_id, play_id", ftn)
 fill_table("games", GAMES, "game_id", games)
 

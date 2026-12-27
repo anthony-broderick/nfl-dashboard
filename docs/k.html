@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K | NFL Fantasy Cheat Sheet</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&family=Schoolbell&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="def.html">DEF</a>
+    <a href="k.html" aria-current="page">K</a>
+    <a href="qb.html">QB</a>
+  </nav>
+  <h1>Kickers (K)</h1>
+
+  <!-- predicted points -->
+  <h2>Which kickers will score the most this week?</h2>
+  <details>
+    <summary>Scoring settings</summary>
+    <form id="scoring">
+      <fieldset>
+        <legend>Points for each</legend>
+        <label>FG 0-39 <input type="number" step="any" data-parameter="FG 0-39" value="3"></label>
+        <label>FG 40-49 <input type="number" step="any" data-parameter="FG 40-49" value="4"></label>
+        <label>FG 50+ <input type="number" step="any" data-parameter="FG 50+" value="5"></label>
+        <label>Missed FG <input type="number" step="any" data-parameter="Missed FG" value="-1"></label>
+        <label>Extra Point <input type="number" step="any" data-parameter="Extra Point" value="1"></label>
+        <label>Missed Extra Point <input type="number" step="any" data-parameter="Missed Extra Point" value="0"></label>
+      </fieldset>
+      <button type="reset">Reset to default</button>
+      <span id="scoring-status" role="status"></span>
+    </form>
+  </details>
+  <tableau-viz id="k-rankings" src="https://public.tableau.com/views/KPredictions/KRankings" hide-tabs toolbar="bottom" width="100%" height="1950"></tableau-viz>
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+  <script type="module" src="scoring.js"></script>
+  <details>
+    <summary>How the prediction works</summary>
+    <ul>
+      <li><strong>Red zone trips:</strong> how often the offense gets inside the 20, how often the opponent lets teams get there, and how many points the betting line expects.</li>
+      <li><strong>Extra points:</strong> how often those trips end in a touchdown, for the offense and against the opponent.</li>
+      <li><strong>Short field goals:</strong> the trips that don't end in a touchdown. Teams that go for it more on 4th down kick fewer.</li>
+      <li><strong>Longer field goals:</strong> how many the team tries per game from each distance, and how many the opponent faces.</li>
+      <li><strong>Accuracy:</strong> how often the kicker makes kicks from each distance, over this season and the last three.</li>
+    </ul>
+    <p>Kickers are hard to predict, so treat this as a small edge. Each team's kicker is whoever kicked for it last, so check for injuries.</p>
+  </details>
+  <footer>Data: nflverse and FTN Data (CC BY-SA 4.0)</footer>
+</body>
+</html>

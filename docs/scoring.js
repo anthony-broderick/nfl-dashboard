@@ -1,10 +1,10 @@
 // Sends the numbers in the "Scoring settings" form to the parameters in the Tableau chart.
-// Each input's data-parameter matches a parameter name in the DEF Predictions workbook
-const viz = document.getElementById("def-rankings");
+// Each input's data-parameter matches a parameter name in the page's Tableau workbook
+const viz = document.querySelector("tableau-viz");
 const form = document.getElementById("scoring");
 const status = document.getElementById("scoring-status");
 const inputs = [...form.querySelectorAll("input")];
-const STORAGE_KEY = "def-scoring";
+const STORAGE_KEY = viz.id.replace("rankings", "scoring");   // each page remembers its own
 
 // What the chart is using now. It starts with the defaults
 const applied = Object.fromEntries(inputs.map((i) => [i.dataset.parameter, i.defaultValue]));
