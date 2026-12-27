@@ -15,7 +15,8 @@ QUERIES = FOLDER / "Queries"
 ASSETS = FOLDER / "Assets"
 IMAGES = FOLDER / "Images"
 BLUE, DARK, WHITE = "#3b7bb0", "#2b6190", "#ffffff"      # same blue as the website
-YELLOW, GREEN, RED = "#ffe27a", "#1f7a45", "#b83232"
+YELLOW, GREEN, AMBER, RED = "#ffe27a", "#1f7a45", "#8a6500", "#b83232"
+CLOSE = 2      # a prediction within this many points counts as close
 LOGO = 46      # pixels, small enough to leave room for the names
 CREDIT = "Data: nflverse"
 FTN_CREDIT = "Data: nflverse and FTN Data (CC BY-SA 4.0)"
@@ -229,33 +230,35 @@ def add_names(fig, ax, points):
 
 
 def results(name, rows, title, credit):
-    """Two lists side by side: who beat our prediction and who fell short."""
+    """Three lists side by side: who beat our prediction, who was close, and who fell short."""
     if not rows:
         return
     rows = [row for row in rows if row["week"] == rows[0]["week"]]      # newest week only
     miss = sum(abs(row["difference"]) for row in rows) / len(rows)
-    fig = new_image(title, f"Week {rows[0]['week']} predicted vs. real points. Average miss: {miss:.1f}", credit)
-    over = [row for row in rows if row["difference"] >= 0]
-    under = [row for row in rows if row["difference"] < 0][::-1]      # biggest miss first
+    over = [row for row in rows if row["difference"] > CLOSE]
+    close = [row for row in rows if abs(row["difference"]) <= CLOSE]
+    under = [row for row in rows if row["difference"] < -CLOSE][::-1]      # biggest miss first
+    fig = new_image(title, f"Week {rows[0]['week']} predicted vs. real points. {len(close)} of {len(rows)} were within "
+                           f"{CLOSE}, average miss {miss:.1f}", credit)
     ax = fig.add_axes([0, 0.055, 1, 0.8])
     ax.set(xlim=(0, 1080), ylim=(1080, 0))
     ax.axis("off")
-    step = min(890 / max(len(over), len(under)), 62)
+    step = min(890 / max(len(over), len(close), len(under)), 62)
 
-    for left, heading, group in [(40, "Overperformed", over), (555, "Underperformed", under)]:
-        ax.text(left + 6, 22, heading, fontproperties=HEADING, fontsize=32, color=YELLOW, va="center")
-        for offset, column in [(300, "Predicted"), (383, "Actual"), (478, "+/-")]:
-            ax.text(left + offset, 66, column, fontproperties=TEXT, fontsize=16, color=WHITE, ha="right", va="center")
+    for left, heading, group, color in [(30, "Overperformed", over, GREEN), (375, f"Within {CLOSE} points", close, AMBER),
+                                        (720, "Underperformed", under, RED)]:
+        ax.text(left + 4, 22, heading, fontproperties=HEADING, fontsize=26, color=YELLOW, va="center")
+        for offset, column in [(205, "Pred."), (257, "Actual"), (318, "+/-")]:
+            ax.text(left + offset, 66, column, fontproperties=TEXT, fontsize=13, color=WHITE, ha="right", va="center")
         for i, row in enumerate(group):
             middle = 88 + step * (i + 0.5)
-            ax.add_patch(Rectangle((left, middle - step / 2 + 2), 485, step - 4, color=DARK))
-            add_logo(ax, row["team"], left + 32, middle, step * 0.92)
-            ax.text(left + 62, middle, row["name"], fontproperties=TEXT, fontsize=19, color=WHITE, va="center")
-            ax.add_patch(Rectangle((left + 398, middle - step / 2 + 7), 80, step - 14,
-                                   color=GREEN if row["difference"] >= 0 else RED))
-            for offset, value in [(290, f"{row['predicted']:.1f}"), (372, f"{row['actual']:.0f}"),
-                                  (468, f"{row['difference']:+.1f}")]:
-                ax.text(left + offset, middle, value, fontproperties=TEXT, fontsize=21, color=WHITE,
+            ax.add_patch(Rectangle((left, middle - step / 2 + 2), 330, step - 4, color=DARK))
+            add_logo(ax, row["team"], left + 24, middle, min(step * 0.88, 40))
+            ax.text(left + 50, middle, row["name"], fontproperties=TEXT, fontsize=16, color=WHITE, va="center")
+            ax.add_patch(Rectangle((left + 262, middle - step / 2 + 7), 62, step - 14, color=color))
+            for offset, value in [(210, f"{row['predicted']:.1f}"), (252, f"{row['actual']:.0f}"),
+                                  (319, f"{row['difference']:+.1f}")]:
+                ax.text(left + offset, middle, value, fontproperties=TEXT, fontsize=18, color=WHITE,
                         ha="right", va="center")
 
     predicted, actual = sum(row["predicted"] for row in rows), sum(row["actual"] for row in rows)
