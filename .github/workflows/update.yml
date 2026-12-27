@@ -2,8 +2,8 @@ name: Update NFL data
 
 on:
   schedule:
-    # Tuesdays and Thursdays at 14:17 UTC (9:17 AM Eastern in winter), September to February
-    - cron: "17 14 * 1,2,9-12 2,4"
+    # Tuesdays to Thursdays at 14:17 UTC (9:17 AM Eastern in winter), September to February
+    - cron: "17 14 * 1,2,9-12 2-4"
   workflow_dispatch:      # adds a "Run workflow" button for running it by hand
 
 permissions:
@@ -45,8 +45,9 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: |
+          gzip -c nfl.db > Images/nfl.db.gz      # the numbers behind this week's images
           cd Images
           git init -q -b images
-          git add ./*.jpg
+          git add ./*.jpg nfl.db.gz
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Draw this week's images"
           git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" images

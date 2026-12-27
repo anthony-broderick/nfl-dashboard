@@ -450,6 +450,29 @@ def weekly_totals(name, rows, title, credit):
     save(fig, name)
 
 
+def rankings(name, rows, title, credit):
+    """Bars for the ten best predictions for the coming week."""
+    if not rows:
+        return      # the season is over
+    fig = new_image(title, "Predicted fantasy points, our ten best", credit)
+    ax = fig.add_axes([0.06, 0.075, 0.88, 0.79], facecolor=DARK)
+    top = max(row["predicted_points"] for row in rows)
+    ax.set(xlim=(-0.42 * top, 1.2 * top), ylim=(9.6, -0.6), xticks=[], yticks=[])
+    ax.spines[:].set_visible(False)
+    for i, row in enumerate(rows[:10]):
+        points = row["predicted_points"]
+        badge = BADGES[row["team"]]
+        ax.barh(i, points, height=0.62, color=np.median(badge[60:-60, 60:-60, :3], axis=(0, 1)), edgecolor=WHITE, lw=1.5)
+        ax.text(-0.40 * top, i, i + 1, fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
+        player = row.get("qb") or row.get("kicker")
+        ax.text(-0.31 * top, i - 0.02, player.split(".", 1)[-1] if player else row["team"], fontproperties=TEXT,
+                fontsize=24, color=WHITE, va="bottom")
+        ax.text(-0.31 * top, i + 0.02, row["matchup"], fontproperties=TEXT, fontsize=18, color=WHITE, va="top")
+        add_badge(ax, row["team"], points, i, 56)
+        ax.text(points + 0.06 * top, i, f"{points:.1f}", fontproperties=TEXT, fontsize=25, color=WHITE, va="center")
+    save(fig, name)
+
+
 # =======================================
 # One image per question
 # =======================================
@@ -466,6 +489,12 @@ if __name__ == "__main__":
     weekly_totals("def_weekly", defenses, "Defenses, week by week", CREDIT)
     weekly_totals("k_weekly", kickers, "Kickers, week by week", switched)
     weekly_totals("qb_weekly", quarterbacks, "Quarterbacks, week by week", CREDIT)
+
+    for position, plural in [("qb", "quarterbacks"), ("def", "defenses"), ("k", "kickers")]:
+        rows = run(con, f"{position}_predictions")
+        week = rows[0]["week"] if rows else None
+        rankings(f"{position}_rankings", rows, f"Week {week} {plural}",
+                 FTN_CREDIT if position != "k" else CREDIT)
 
     # 14 dropbacks a week is the NFL's own cutoff for its passing leaders
     qbs = run(con, "qb_hit_rate")
