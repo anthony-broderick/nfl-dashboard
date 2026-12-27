@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QB | NFL Fantasy Cheat Sheet</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&family=Schoolbell&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="def.html" aria-current="true">Fantasy</a>
+    <a href="insights.html">Data Insights</a>
+  </nav>
+  <nav class="positions" aria-label="Positions">
+    <a href="def.html">DEF</a>
+    <a href="k.html">K</a>
+    <a href="qb.html" aria-current="page">QB</a>
+  </nav>
+  <h1>Quarterbacks (QB)</h1>
+
+  <!-- predicted points -->
+  <h2>Which quarterbacks will score the most this week?</h2>
+  <details>
+    <summary>Scoring settings</summary>
+    <form id="scoring">
+      <fieldset>
+        <legend>Points for each</legend>
+        <label>Passing Yard <input type="number" step="any" data-parameter="Passing Yard" value="0.04"></label>
+        <label>Passing TD <input type="number" step="any" data-parameter="Passing TD" value="4"></label>
+        <label>Interception Thrown <input type="number" step="any" data-parameter="Interception Thrown" value="-1"></label>
+        <label>Rushing Yard <input type="number" step="any" data-parameter="Rushing Yard" value="0.1"></label>
+        <label>Rushing TD <input type="number" step="any" data-parameter="Rushing TD" value="6"></label>
+        <label>Two-Point Conversion <input type="number" step="any" data-parameter="Two-Point Conversion" value="2"></label>
+        <label>Fumble Lost <input type="number" step="any" data-parameter="Fumble Lost" value="-2"></label>
+      </fieldset>
+      <button type="reset">Reset to default</button>
+      <span id="scoring-status" role="status"></span>
+    </form>
+  </details>
+  <tableau-viz id="qb-rankings" src="https://public.tableau.com/views/QBPredictions/QBRankings" hide-tabs toolbar="bottom" width="100%" height="1950"></tableau-viz>
+  <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
+  <script type="module" src="scoring.js"></script>
+  <details>
+    <summary>How the prediction works</summary>
+    <ul>
+      <li><strong>Passing yards:</strong> how many passes the team usually throws, how many more or fewer than usual teams throw against this opponent, the yards the quarterback gains and the yards the opponent allows.</li>
+      <li><strong>Blitzes:</strong> the quarterback's yards per pass play when blitzed and when not, matched to how often the opponent blitzes.</li>
+      <li><strong>Touchdowns:</strong> red zone trips per game, how many red zone plays are passes, how many red zone runs the quarterback takes himself, and the points the betting line expects.</li>
+      <li><strong>Rushing:</strong> the quarterback's rushing yards per game and what the opponent allows to quarterbacks.</li>
+      <li><strong>Interceptions:</strong> how often the quarterback throws them and how often the opponent makes them.</li>
+      <li><strong>Two-point conversions and lost fumbles:</strong> the same for everyone.</li>
+    </ul>
+    <p>Coverages are not included, because the free data doesn't have this season's coverages. Older seasons are blended in, and count less the older they are. Each team's quarterback is the starter listed on the schedule, so check the news before kickoff.</p>
+  </details>
+  <footer>Data: nflverse, NFL Next Gen Stats and FTN Data (CC BY-SA 4.0)</footer>
+</body>
+</html>

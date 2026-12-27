@@ -7,7 +7,7 @@ import polars as pl
 FOLDER = Path(__file__).resolve().parent.parent      # the NFL folder
 SEASON = 2026
 FIRST_GAMES_SEASON = 2015      # older games show how betting lines turn into points allowed
-FIRST_KICKS_SEASON = SEASON - 3      # one season is too few kicks to judge a kicker
+FIRST_PLAYER_SEASON = SEASON - 3      # one season is too little to judge a kicker or quarterback
 
 
 # =======================================
@@ -23,7 +23,7 @@ PLAYS = {
     "punt_blocked": "INTEGER", "field_goal_result": "TEXT", "extra_point_result": "TEXT",
     "defensive_two_point_conv": "INTEGER",
     "down": "INTEGER", "yardline_100": "INTEGER", "fixed_drive": "INTEGER", "kick_distance": "INTEGER",
-    "qb_epa": "REAL",
+    "qb_epa": "REAL", "rusher_player_id": "TEXT", "pass_touchdown": "INTEGER", "rush_touchdown": "INTEGER",
 }
 KICKS = {
     "game_id": "TEXT", "play_id": "INTEGER", "season": "INTEGER", "week": "INTEGER",
@@ -37,6 +37,19 @@ GAMES = {
     "gameday": "TEXT", "home_team": "TEXT", "away_team": "TEXT",
     "home_score": "INTEGER", "away_score": "INTEGER",
     "spread_line": "REAL", "total_line": "REAL",
+    "home_qb_id": "TEXT", "away_qb_id": "TEXT", "home_qb_name": "TEXT", "away_qb_name": "TEXT",
+}
+QB_PLAYS = {
+    "game_id": "TEXT", "play_id": "INTEGER", "season": "INTEGER", "week": "INTEGER", "passer_id": "TEXT",
+    "passing_yards": "INTEGER", "pass_touchdown": "INTEGER", "interception": "INTEGER", "n_blitzers": "INTEGER",
+}
+QB_GAMES = {
+    "game_id": "TEXT", "player_id": "TEXT", "season": "INTEGER", "week": "INTEGER", "player_name": "TEXT",
+    "team": "TEXT", "opponent_team": "TEXT", "attempts": "INTEGER", "passing_yards": "INTEGER",
+    "passing_tds": "INTEGER", "passing_interceptions": "INTEGER", "carries": "INTEGER",
+    "rushing_yards": "INTEGER", "rushing_tds": "INTEGER",
+    "passing_2pt_conversions": "INTEGER", "rushing_2pt_conversions": "INTEGER",
+    "rushing_fumbles_lost": "INTEGER", "sack_fumbles_lost": "INTEGER",
 }
 
 
@@ -44,17 +57,37 @@ GAMES = {
 # Downloading the data with only the columns we need
 # =======================================
 plays = nfl.load_pbp([SEASON]).select(PLAYS.keys()).with_columns(pl.col("play_id").cast(pl.Int64))
-kicks = (
-    nfl.load_pbp(list(range(FIRST_KICKS_SEASON, SEASON + 1)))
-    .filter(pl.col("play_type").is_in(["field_goal", "extra_point"]), pl.col("season_type") == "REG",
-            pl.col("kicker_player_id").is_not_null())
-    .select(KICKS.keys())
+player_seasons = list(range(FIRST_PLAYER_SEASON, SEASON + 1))
+old_plays = (
+    nfl.load_pbp(player_seasons)
+    .filter(pl.col("season_type") == "REG")
     .with_columns(pl.col("play_id").cast(pl.Int64))
 )
-ftn = (
-    nfl.load_ftn_charting([SEASON])
+kicks = (
+    old_plays
+    .filter(pl.col("play_type").is_in(["field_goal", "extra_point"]), pl.col("kicker_player_id").is_not_null())
+    .select(KICKS.keys())
+)
+# One season at a time, because the seasons store an unused date column differently
+old_ftn = pl.concat([
+    nfl.load_ftn_charting([season])
     .rename({"nflverse_game_id": "game_id", "nflverse_play_id": "play_id"})
-    .select(FTN.keys())
+    .select("season", *FTN.keys())
+    .cast({"season": pl.Int64, "play_id": pl.Int64, "n_blitzers": pl.Int64})
+    for season in player_seasons
+])
+ftn = old_ftn.filter(pl.col("season") == SEASON).select(FTN.keys())
+qb_plays = (
+    old_plays
+    .filter(pl.col("qb_dropback") == 1, pl.col("passer_id").is_not_null())
+    .join(old_ftn.drop("season"), on=["game_id", "play_id"], how="left")
+    .select(QB_PLAYS.keys())
+)
+qb_games = (
+    nfl.load_player_stats(player_seasons)
+    .filter(pl.col("season_type") == "REG", pl.col("position") == "QB",
+            pl.col("attempts") + pl.col("carries") > 0)
+    .select(QB_GAMES.keys())
 )
 ngs = (
     nfl.load_nextgen_stats([SEASON], stat_type="passing")
@@ -83,6 +116,8 @@ def fill_table(name, columns, key, data):
 
 fill_table("plays", PLAYS, "game_id, play_id", plays)
 fill_table("kicks", KICKS, "game_id, play_id", kicks)
+fill_table("qb_plays", QB_PLAYS, "game_id, play_id", qb_plays)
+fill_table("qb_games", QB_GAMES, "game_id, player_id", qb_games)
 fill_table("ftn_charting", FTN, "game_id, play_id", ftn)
 fill_table("ngs_passing", NGS, "passer_id", ngs)
 fill_table("games", GAMES, "game_id", games)

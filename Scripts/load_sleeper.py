@@ -1,4 +1,4 @@
-"""Downloads Sleeper's weekly DEF and K predictions into nfl.db, to compare with ours.
+"""Downloads Sleeper's weekly DEF, K and QB predictions into nfl.db, to compare with ours.
 
 This feed is free but Sleeper doesn't document it, so it could change or stop.
 If it does, only the comparison image goes missing; nothing else uses this table.
@@ -9,12 +9,13 @@ import subprocess
 from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parent.parent      # the NFL folder
-URL = "https://api.sleeper.com/projections/nfl/{season}/{week}?season_type=regular&position[]=DEF&position[]=K"
+URL = "https://api.sleeper.com/projections/nfl/{season}/{week}?season_type=regular&position[]=DEF&position[]=K&position[]=QB"
 TEAMS = {"LAR": "LA"}      # Sleeper's code: ours
 
 # Expected stats to keep (Sleeper's names). A stat that's missing means zero
 STATS = ["sack", "int", "fum_rec", "def_td", "st_td", "safe", "blk_kick", "pts_allow",
-         "fgm_0_19", "fgm_20_29", "fgm_30_39", "fgm_40_49", "fgm_50p", "xpm"]
+         "fgm_0_19", "fgm_20_29", "fgm_30_39", "fgm_40_49", "fgm_50p", "xpm",
+         "pass_yd", "pass_td", "pass_int", "rush_yd", "rush_td", "pass_2pt", "rush_2pt", "fum_lost"]
 
 con = sqlite3.connect(FOLDER / "nfl.db")
 weeks = con.execute("""

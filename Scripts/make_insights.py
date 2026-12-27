@@ -38,7 +38,7 @@ def run(con, name):
 
 
 def predict_past_weeks(con):
-    """Fills past_def_predictions and past_k_predictions with what we'd have predicted each week.
+    """Fills past_def_predictions, past_k_predictions and past_qb_predictions with what we'd have predicted each week.
 
     It works in a copy of the database, from the newest finished week back to the first.
     Each time it hides one more week of scores, so the prediction queries think that
@@ -58,7 +58,7 @@ def predict_past_weeks(con):
     for i, (season, week) in enumerate(weeks):
         past.execute("UPDATE games SET home_score = NULL, away_score = NULL WHERE season = ? AND week >= ?",
                      (season, week))
-        for position in ["def", "k"]:
+        for position in ["def", "k", "qb"]:
             cursor = past.execute((QUERIES / f"{position}_predictions.sql").read_text())
             columns = [col[0] for col in cursor.description]
             if i == 0:
@@ -149,6 +149,7 @@ def sleeper_table(name, rows, title):
     ax.set(xlim=(0, 1080), ylim=(1080, 0))
     ax.axis("off")
     half = (len(rows) + 1) // 2
+    decimals = decimals_needed(rows)
     step = min(900 / half, 62)
 
     for left, group in [(40, rows[:half]), (555, rows[half:])]:
@@ -165,7 +166,7 @@ def sleeper_table(name, rows, title):
                     ax.add_patch(Rectangle((left + offset - 70, middle - step / 2 + 7), 76, step - 14, color=GREEN))
                 ax.text(left + offset - 4, middle, f"{row[key]:.1f}", fontproperties=TEXT, fontsize=21, color=WHITE,
                         ha="right", va="center")
-            ax.text(left + 468, middle, f"{row['actual']:.0f}", fontproperties=TEXT, fontsize=21, color=WHITE,
+            ax.text(left + 468, middle, f"{row['actual']:.{decimals}f}", fontproperties=TEXT, fontsize=21, color=WHITE,
                     ha="right", va="center")
 
     ax.add_patch(Rectangle((40, 1000), 1000, 68, facecolor="none", edgecolor=WHITE, lw=2, ls="--"))
@@ -180,10 +181,11 @@ def sleeper_season(name, rows):
     if not rows:
         return
     fig = new_image("Us vs. Sleeper", "How many points each prediction was off. Lower is better", SLEEPER_CREDIT)
-    for bottom, position, heading in [(0.49, "DEF", "Defenses"), (0.105, "K", "Kickers")]:
+    for bottom, position, heading in [(0.635, "DEF", "Defenses"), (0.37, "K", "Kickers"),
+                                      (0.105, "QB", "Quarterbacks")]:
         group = [row for row in rows if row["position"] == position]
         weeks = sorted({row["week"] for row in group})
-        ax = fig.add_axes([0.13, bottom, 0.81, 0.31], facecolor=DARK)
+        ax = fig.add_axes([0.13, bottom, 0.81, 0.2], facecolor=DARK)
         shown = []
         for key, label, color, dashes in [("sleeper_miss", "Sleeper", WHITE, "-"), ("our_miss", "Us", YELLOW, "--")]:
             values = [average([row[key] for row in group if row["week"] == week]) for week in weeks]
@@ -191,14 +193,19 @@ def sleeper_season(name, rows):
             ax.plot(weeks, values, dashes, color=color, label=f"{label} ({season:.2f} for the season)", **LINE)
             shown += values
         week_axes(ax, shown, "Average miss")
-        ax.set_title(heading, fontproperties=HEADING, fontsize=30, color=YELLOW, loc="left", pad=8)
-        if position == "DEF":
+        ax.set_title(heading, fontproperties=HEADING, fontsize=26, color=YELLOW, loc="left", pad=6)
+        if position != "QB":
             ax.set_xlabel("")
     save(fig, name)
 
 
 def average(values):
     return sum(values) / len(values)
+
+
+def decimals_needed(rows):
+    """Quarterbacks score fractions of a point; defenses and kickers don't."""
+    return 1 if any(row["actual"] % 1 for row in rows) else 0
 
 
 def add_names(fig, ax, points):
@@ -243,12 +250,13 @@ def results(name, rows, title, credit):
     ax = fig.add_axes([0, 0.055, 1, 0.8])
     ax.set(xlim=(0, 1080), ylim=(1080, 0))
     ax.axis("off")
+    decimals = decimals_needed(rows)
     step = min(890 / max(len(over), len(close), len(under)), 62)
 
     for left, heading, group, color in [(30, "Overperformed", over, GREEN), (375, f"Within {CLOSE} points", close, AMBER),
                                         (720, "Underperformed", under, RED)]:
         ax.text(left + 4, 22, heading, fontproperties=HEADING, fontsize=26, color=YELLOW, va="center")
-        for offset, column in [(205, "Pred."), (257, "Actual"), (318, "+/-")]:
+        for offset, column in [(203, "Pred."), (257, "Actual"), (318, "+/-")]:
             ax.text(left + offset, 66, column, fontproperties=TEXT, fontsize=13, color=WHITE, ha="right", va="center")
         for i, row in enumerate(group):
             middle = 88 + step * (i + 0.5)
@@ -256,7 +264,7 @@ def results(name, rows, title, credit):
             add_logo(ax, row["team"], left + 24, middle, min(step * 0.88, 40))
             ax.text(left + 50, middle, row["name"], fontproperties=TEXT, fontsize=16, color=WHITE, va="center")
             ax.add_patch(Rectangle((left + 262, middle - step / 2 + 7), 62, step - 14, color=color))
-            for offset, value in [(210, f"{row['predicted']:.1f}"), (252, f"{row['actual']:.0f}"),
+            for offset, value in [(203, f"{row['predicted']:.1f}"), (256, f"{row['actual']:.{decimals}f}"),
                                   (319, f"{row['difference']:+.1f}")]:
                 ax.text(left + offset, middle, value, fontproperties=TEXT, fontsize=18, color=WHITE,
                         ha="right", va="center")
@@ -264,7 +272,7 @@ def results(name, rows, title, credit):
     predicted, actual = sum(row["predicted"] for row in rows), sum(row["actual"] for row in rows)
     ax.add_patch(Rectangle((40, 1000), 1000, 68, facecolor="none", edgecolor=WHITE, lw=2, ls="--"))
     ax.text(64, 1034, "Total", fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
-    for x, text in [(400, f"Predicted {predicted:.1f}"), (670, f"Actual {actual:.0f}"),
+    for x, text in [(400, f"Predicted {predicted:.1f}"), (670, f"Actual {actual:.{decimals}f}"),
                     (1016, f"Difference {actual - predicted:+.1f}")]:
         ax.text(x, 1034, text, fontproperties=TEXT, fontsize=25, color=WHITE, ha="right", va="center")
     save(fig, name)
@@ -309,20 +317,24 @@ if __name__ == "__main__":
     predict_past_weeks(con)
 
     switched = CREDIT + ". Teams that switched kickers are left out"
-    for name in ["def_results", "k_results"]:      # saved as tables so vs_sleeper.sql can use them
+    for name in ["def_results", "k_results", "qb_results"]:      # saved as tables so vs_sleeper.sql can use them
         con.execute(f"CREATE TEMP TABLE {name} AS " + (QUERIES / f"{name}.sql").read_text())
-    defenses, kickers = [[dict(row) for row in con.execute(f"SELECT * FROM {name}")]
-                         for name in ["def_results", "k_results"]]
+    defenses, kickers, quarterbacks = [[dict(row) for row in con.execute(f"SELECT * FROM {name}")]
+                                       for name in ["def_results", "k_results", "qb_results"]]
     results("def_results", defenses, "Defenses: hits and misses", CREDIT)
     results("k_results", kickers, "Kickers: hits and misses", switched)
+    results("qb_results", quarterbacks, "Quarterbacks: hits and misses", CREDIT)
     weekly_totals("def_weekly", defenses, "Defenses, week by week", CREDIT)
     weekly_totals("k_weekly", kickers, "Kickers, week by week", switched)
+    weekly_totals("qb_weekly", quarterbacks, "Quarterbacks, week by week", CREDIT)
 
     if con.execute("SELECT 1 FROM sqlite_master WHERE name = 'sleeper_projections'").fetchone():
         versus = run(con, "vs_sleeper")
         sleeper_season("vs_sleeper", versus)
         sleeper_table("def_vs_sleeper", [row for row in versus if row["position"] == "DEF"], "Defenses: us vs. Sleeper")
         sleeper_table("k_vs_sleeper", [row for row in versus if row["position"] == "K"], "Kickers: us vs. Sleeper")
+        sleeper_table("qb_vs_sleeper", [row for row in versus if row["position"] == "QB"],
+                      "Quarterbacks: us vs. Sleeper")
 
     # 14 dropbacks a week is the NFL's own cutoff for its passing leaders
     qbs = run(con, "qb_hit_rate")
