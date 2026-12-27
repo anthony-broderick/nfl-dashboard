@@ -7,7 +7,7 @@ on:
   workflow_dispatch:      # adds a "Run workflow" button for running it by hand
 
 permissions:
-  contents: read
+  contents: write      # lets it save the images to the images branch
 
 jobs:
   update:
@@ -37,3 +37,16 @@ jobs:
 
       - name: Update the Google Sheet
         run: python Scripts/update_sheet.py
+
+      - name: Draw the Data Insights images
+        run: python Scripts/make_insights.py
+
+      - name: Save the images to the images branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd Images
+          git init -q -b images
+          git add ./*.jpg
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Draw this week's images"
+          git push -qf "https://x-access-token:$TOKEN@github.com/$GITHUB_REPOSITORY.git" images
