@@ -19,12 +19,97 @@
   </nav>
   <h1>Cool Stats</h1>
   <p>New versions of these come out every week during the season. Select one to see it full size.</p>
-  <nav class="jump" aria-label="On this page">
+  <nav class="jump" aria-label="On this page" style="flex-wrap: nowrap; overflow-x: auto; white-space: nowrap">
+    <a href="#top">Top 10s</a>
+    <a href="#matchups">Matchups</a>
     <a href="#quarterbacks">QBs</a>
+    <a href="#running-backs">RBs</a>
+    <a href="#receivers">WRs and TEs</a>
+    <a href="#kickers">Kickers</a>
+    <a href="#defenders">Defenders</a>
     <a href="#teams">Teams</a>
     <a href="#fourth-downs">4th downs</a>
     <a href="#rookies">Rookies</a>
+    <a href="#draft">Draft</a>
+    <a href="#fun">Fun facts</a>
   </nav>
+
+  <h2 id="top">Top 10s</h2>
+  <div class="gallery">
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/summary.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/summary.jpg" width="1080" height="1350" loading="lazy" alt="Bars of how often our predictions fell short, were close or were beaten at each position" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_10_hits.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_10_hits.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of how many of our weekly top 10 picks finished in the top 10, by position" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/hard_to_predict.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/hard_to_predict.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten teams our predictions miss by the most" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/risers_fallers.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/risers_fallers.jpg" width="1080" height="1350" loading="lazy" alt="Bars of the players whose fantasy points rose and fell the most in the last three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_qb.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_qb.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of predicted fantasy points for quarterbacks in the next playoff round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_rb.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_rb.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of predicted fantasy points for running backs in the next playoff round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_wr.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_wr.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of predicted fantasy points for receivers in the next playoff round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_te.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_te.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of predicted fantasy points for tight ends in the next playoff round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_def.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_def.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of predicted fantasy points for defenses in the next playoff round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_k.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/playoff_k.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of predicted fantasy points for kickers in the next playoff round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_qb.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_qb.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's top 10 quarterbacks by fantasy points, with arrows for places gained or lost in three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_rb.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_rb.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's top 10 running backs by fantasy points, with arrows for places gained or lost in three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_wr.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_wr.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's top 10 receivers by fantasy points, with arrows for places gained or lost in three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_te.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_te.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's top 10 tight ends by fantasy points, with arrows for places gained or lost in three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_pr.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_pr.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's top 10 pass rushers by a score built from their stats, with arrows for places gained or lost in three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_lb.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_lb.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's top 10 linebackers by a score built from their stats, with arrows for places gained or lost in three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_cb.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_cb.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's top 10 cornerbacks by a score built from their stats, with arrows for places gained or lost in three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_s.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_s.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's top 10 safeties by a score built from their stats, with arrows for places gained or lost in three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fantasy_risers.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fantasy_risers.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the players who gained the most fantasy points per game since last season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fantasy_fallers.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fantasy_fallers.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the players who lost the most fantasy points per game since last season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+  </div>
+
+  <h2 id="matchups">This week's matchups</h2>
+  <div class="gallery">
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/team_card.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/team_card.jpg" width="1080" height="1350" loading="lazy" alt="Table comparing the two teams in the game of the week, stat by stat" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_card.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_card.jpg" width="1080" height="1350" loading="lazy" alt="Table comparing the two quarterbacks in the best matchup of the week, stat by stat" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/win_chance.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/win_chance.jpg" width="1080" height="1350" loading="lazy" alt="Line chart of the winner's chance to win on every play of last week's wildest game" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+  </div>
 
   <h2 id="quarterbacks">Quarterbacks</h2>
   <div class="gallery">
@@ -44,6 +129,394 @@
     <figure>
       <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_deep.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_deep.jpg" width="1080" height="1350" loading="lazy" alt="Chart of how often each quarterback throws 20 or more yards downfield and his completion rate above expected" onerror="this.closest('figure').hidden = true"></a>
     </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_blitz.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_blitz.jpg" width="1080" height="1350" loading="lazy" alt="Chart of the points each quarterback adds per dropback when blitzed and when not blitzed" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_swing.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_swing.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each quarterback's average fantasy points and how much they change from week to week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_season.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_season.jpg" width="1080" height="1350" loading="lazy" alt="Table of the fantasy points we predicted for each quarterback this season next to the real totals" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_booms.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_booms.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the quarterbacks with the most games far above our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_yards.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_yards.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each quarterback's yards and touchdowns this season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_busts.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_busts.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the quarterbacks with the most games far below our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_halves.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_halves.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each quarterback's fantasy points in the first half of the season and the second" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_home.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_home.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each quarterback's fantasy points at home and away" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_tough.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_tough.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each quarterback's fantasy points against top 10 defenses and everyone else" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_recent.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_recent.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each quarterback's fantasy points in the last three weeks and the whole season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_top_12.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_top_12.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the quarterbacks with the most weeks in the top 12" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_red_zone.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_red_zone.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each quarterback's passes and runs inside the 20" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_running.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_running.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each quarterback's rushing yards and touchdowns" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/clutch_qbs.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/clutch_qbs.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the quarterbacks who add the most points in close 4th quarters" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_height.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_height.jpg" width="1080" height="1350" loading="lazy" alt="Chart of quarterbacks' heights and the points they add per dropback" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_ages.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_ages.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of fantasy points per game by age for quarterbacks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_opponents_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_opponents_1.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the 16 easiest schedules for quarterbacks, by week and opponent" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_opponents_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_opponents_2.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the 16 hardest schedules for quarterbacks, by week and opponent" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_three_seasons.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_three_seasons.jpg" width="1080" height="1350" loading="lazy" alt="Line chart of fantasy points per game over three seasons for the top quarterbacks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_new_team.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_new_team.jpg" width="1080" height="1350" loading="lazy" alt="Chart of fantasy points per game before and after changing teams for quarterbacks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_second_year.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/qb_second_year.jpg" width="1080" height="1350" loading="lazy" alt="Chart of fantasy points per game in the rookie year and the second year for quarterbacks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+  </div>
+
+  <h2 id="running-backs">Running backs</h2>
+  <div class="gallery">
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_rankings.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_rankings.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten running backs with the most predicted fantasy points this week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_results.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_results.jpg" width="1080" height="1350" loading="lazy" alt="Table of last week's predicted and real fantasy points for running backs" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_season.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_season.jpg" width="1080" height="1350" loading="lazy" alt="Table of the fantasy points we predicted for each running back this season next to the real totals" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_booms.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_booms.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the running backs with the most games far above our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_yards.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_yards.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each running back's yards and touchdowns this season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_busts.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_busts.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the running backs with the most games far below our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_halves.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_halves.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each running back's fantasy points in the first half of the season and the second" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_home.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_home.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each running back's fantasy points at home and away" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_tough.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_tough.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each running back's fantasy points against top 10 defenses and everyone else" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_recent.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_recent.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each running back's fantasy points in the last three weeks and the whole season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_top_12.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_top_12.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the running backs with the most weeks in the top 12" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_red_zone.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_red_zone.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten running backs with the biggest share of their team's carries inside the 20" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_first_downs.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_first_downs.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the running backs with the most first downs per touch" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/broken_tackles.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/broken_tackles.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten players who broke the most tackles" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_weight.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_weight.jpg" width="1080" height="1350" loading="lazy" alt="Chart of running backs' weights and yards after contact" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_ages.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_ages.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of fantasy points per game by age for running backs" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_carries.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_carries.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each running back's carries per game and expected points added per carry" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_targets.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_targets.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each running back's carries and targets per game" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_contact.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_contact.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each running back's yards per carry before and after contact" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_shares_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_shares_1.jpg" width="1080" height="1350" loading="lazy" alt="Bars of how 16 teams split their carries, starting with the teams that lean on one running back the most" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_shares_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_shares_2.jpg" width="1080" height="1350" loading="lazy" alt="Bars of how the 16 teams that share carries the most split them" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_swing.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_swing.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each running back's average fantasy points and how much they change from week to week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_opponents_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_opponents_1.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the 16 easiest schedules for running backs, by week and opponent" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_opponents_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_opponents_2.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the 16 hardest schedules for running backs, by week and opponent" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_three_seasons.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_three_seasons.jpg" width="1080" height="1350" loading="lazy" alt="Line chart of fantasy points per game over three seasons for the top running backs" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_new_team.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_new_team.jpg" width="1080" height="1350" loading="lazy" alt="Chart of fantasy points per game before and after changing teams for running backs" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_second_year.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_second_year.jpg" width="1080" height="1350" loading="lazy" alt="Chart of fantasy points per game in the rookie year and the second year for running backs" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+  </div>
+
+  <h2 id="receivers">Receivers and tight ends</h2>
+  <div class="gallery">
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_rankings.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_rankings.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten receivers with the most predicted fantasy points this week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_results.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_results.jpg" width="1080" height="1350" loading="lazy" alt="Table of last week's predicted and real fantasy points for receivers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_season.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_season.jpg" width="1080" height="1350" loading="lazy" alt="Table of the fantasy points we predicted for each receiver this season next to the real totals" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_booms.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_booms.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the receivers with the most games far above our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_yards.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_yards.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each receiver's yards and touchdowns this season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_catches.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_catches.jpg" width="1080" height="1350" loading="lazy" alt="Chart of how far downfield each receiver catches the ball and how far he runs after the catch" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_busts.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_busts.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the receivers with the most games far below our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_halves.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_halves.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each receiver's fantasy points in the first half of the season and the second" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_home.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_home.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each receiver's fantasy points at home and away" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_tough.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_tough.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each receiver's fantasy points against top 10 defenses and everyone else" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_recent.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_recent.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each receiver's fantasy points in the last three weeks and the whole season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_top_12.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_top_12.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the receivers with the most weeks in the top 12" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_drops.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_drops.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each receiver's catch rate and drop rate" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_air_yards.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_air_yards.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each receiver's air yards and receiving yards" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_red_zone.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_red_zone.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten receivers with the biggest share of their team's targets inside the 20" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_first_downs.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_first_downs.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the receivers and tight ends with the most first downs per target" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_ages.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_ages.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of fantasy points per game by age for receivers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_rankings.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_rankings.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten tight ends with the most predicted fantasy points this week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_results.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_results.jpg" width="1080" height="1350" loading="lazy" alt="Table of last week's predicted and real fantasy points for tight ends" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_season.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_season.jpg" width="1080" height="1350" loading="lazy" alt="Table of the fantasy points we predicted for each tight end this season next to the real totals" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_booms.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_booms.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the tight ends with the most games far above our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_yards.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_yards.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each tight end's yards and touchdowns this season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_catches.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_catches.jpg" width="1080" height="1350" loading="lazy" alt="Chart of how far downfield each tight end catches the ball and how far he runs after the catch" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_busts.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_busts.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the tight ends with the most games far below our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_halves.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_halves.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each tight end's fantasy points in the first half of the season and the second" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_home.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_home.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each tight end's fantasy points at home and away" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_tough.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_tough.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each tight end's fantasy points against top 10 defenses and everyone else" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_recent.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_recent.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each tight end's fantasy points in the last three weeks and the whole season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_top_12.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_top_12.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the tight ends with the most weeks in the top 12" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_drops.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_drops.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each tight end's catch rate and drop rate" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_air_yards.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_air_yards.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each tight end's air yards and receiving yards" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_red_zone.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_red_zone.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten tight ends with the biggest share of their team's targets inside the 20" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_ages.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_ages.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of fantasy points per game by age for tight ends" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_shares_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_shares_1.jpg" width="1080" height="1350" loading="lazy" alt="Bars of the share of targets for the top three receivers on 16 teams, starting with the teams that lean on one the most" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_shares_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_shares_2.jpg" width="1080" height="1350" loading="lazy" alt="Bars of the share of targets for the top three receivers on the other 16 teams" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_swing.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_swing.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each receiver's average fantasy points and how much they change from week to week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_opponents_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_opponents_1.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the 16 easiest schedules for receivers, by week and opponent" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_opponents_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_opponents_2.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the 16 hardest schedules for receivers, by week and opponent" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_shares_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_shares_1.jpg" width="1080" height="1350" loading="lazy" alt="Bars of the share of targets for the top three tight ends on 16 teams, starting with the teams that lean on one the most" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_shares_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_shares_2.jpg" width="1080" height="1350" loading="lazy" alt="Bars of the share of targets for the top three tight ends on the other 16 teams" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_swing.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_swing.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each tight end's average fantasy points and how much they change from week to week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_opponents_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_opponents_1.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the 16 easiest schedules for tight ends, by week and opponent" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_opponents_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_opponents_2.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the 16 hardest schedules for tight ends, by week and opponent" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_three_seasons.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_three_seasons.jpg" width="1080" height="1350" loading="lazy" alt="Line chart of fantasy points per game over three seasons for the top receivers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_new_team.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_new_team.jpg" width="1080" height="1350" loading="lazy" alt="Chart of fantasy points per game before and after changing teams for receivers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_second_year.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_second_year.jpg" width="1080" height="1350" loading="lazy" alt="Chart of fantasy points per game in the rookie year and the second year for receivers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_three_seasons.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_three_seasons.jpg" width="1080" height="1350" loading="lazy" alt="Line chart of fantasy points per game over three seasons for the top tight ends" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_new_team.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_new_team.jpg" width="1080" height="1350" loading="lazy" alt="Chart of fantasy points per game before and after changing teams for tight ends" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_second_year.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_second_year.jpg" width="1080" height="1350" loading="lazy" alt="Chart of fantasy points per game in the rookie year and the second year for tight ends" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+  </div>
+
+  <h2 id="kickers">Kickers</h2>
+  <div class="gallery">
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kickers.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kickers.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each kicker's average field goal distance and how many more he makes than an average kicker would" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/k_swing.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/k_swing.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each kicker's average fantasy points and how much they change from week to week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/k_season.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/k_season.jpg" width="1080" height="1350" loading="lazy" alt="Table of the fantasy points we predicted for each kicker this season next to the real totals" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/k_booms.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/k_booms.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the kickers with the most games far above our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/k_busts.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/k_busts.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the kickers with the most games far below our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/field_goal_distance.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/field_goal_distance.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often field goals go in from each distance" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/longest_kicks.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/longest_kicks.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten longest field goals this season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/late_kicks.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/late_kicks.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the kickers with the most late field goals made to tie or win" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kicks_indoors.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kicks_indoors.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each kicker's field goal rate indoors and outside" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kick_months.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kick_months.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often long field goals go in each month" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/field_goal_tries.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/field_goal_tries.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten teams with the most field goal tries per game" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kicker_ages.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kicker_ages.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of field goals made by kicker age" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kicker_years.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kicker_years.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each kicker's field goals made last season and this season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kicker_new_team.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kicker_new_team.jpg" width="1080" height="1350" loading="lazy" alt="Chart of field goals made before and after changing teams for kickers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+  </div>
+
+  <h2 id="defenders">Defenders</h2>
+  <div class="gallery">
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rush_sacks.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rush_sacks.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each pass rusher's pressures and sacks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rush_hits.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rush_hits.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each pass rusher's quarterback hits and tackles for loss" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/lb_tackles.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/lb_tackles.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each linebacker's tackles and missed tackles" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/s_ballhawks.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/s_ballhawks.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each safety's passes broken up and interceptions" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/s_tackles.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/s_tackles.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each safety's tackles and missed tackles" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/lb_coverage.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/lb_coverage.jpg" width="1080" height="1350" loading="lazy" alt="Chart of how often each linebacker is targeted and the yards he allows per target" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/cb_breakups.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/cb_breakups.jpg" width="1080" height="1350" loading="lazy" alt="Chart of how often each cornerback is targeted and the passes he breaks up" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/cb_yards.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/cb_yards.jpg" width="1080" height="1350" loading="lazy" alt="Chart of how often each cornerback is targeted and the yards he allows per target" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/pr_three_seasons.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/pr_three_seasons.jpg" width="1080" height="1350" loading="lazy" alt="Line chart of sacks over three seasons for the top pass rushers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_new_team.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_new_team.jpg" width="1080" height="1350" loading="lazy" alt="Chart of tackle, sack and interception points before and after changing teams for defenders" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_second_year.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_second_year.jpg" width="1080" height="1350" loading="lazy" alt="Chart of tackle, sack and interception points in the rookie year and the second year for defenders" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/pass_rush_bars.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/pass_rush_bars.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the pass rushers with the most pressures, with their sacks and hits" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/cb_tackles.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/cb_tackles.jpg" width="1080" height="1350" loading="lazy" alt="Chart of tackles and missed tackles for cornerbacks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
   </div>
 
   <h2 id="teams">Teams</h2>
@@ -60,6 +533,147 @@
     <figure>
       <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/red_zone.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/red_zone.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each offense's red zone trips per game and how often they end in a touchdown" onerror="this.closest('figure').hidden = true"></a>
     </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_defense_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_defense_1.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the fantasy points allowed to each position by the 16 easiest defenses" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_defense_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_defense_2.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the fantasy points allowed to each position by the 16 hardest defenses" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_season.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_season.jpg" width="1080" height="1350" loading="lazy" alt="Table of the fantasy points we predicted for each defense this season next to the real totals" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_booms.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_booms.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the defenses with the most games far above our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_busts.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_busts.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the defenses with the most games far below our prediction" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_halves.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_halves.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each defense's fantasy points in the first half of the season and the second" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_home.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_home.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each defense's fantasy points at home and away" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_tough.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_tough.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each defense's fantasy points against top 10 quarterback teams and everyone else" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_recent.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_recent.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each defense's fantasy points in the last three weeks and the whole season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/red_zone_defense.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/red_zone_defense.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten defenses that allow the fewest touchdowns per red zone trip" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/third_down_stops.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/third_down_stops.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten defenses that stop the most 3rd downs" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/offense_style.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/offense_style.jpg" width="1080" height="1350" loading="lazy" alt="Chart of the points each offense adds per run and per pass" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/defense_style.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/defense_style.jpg" width="1080" height="1350" loading="lazy" alt="Chart of the points each defense saves per run and per pass" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/big_plays.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/big_plays.jpg" width="1080" height="1350" loading="lazy" alt="Chart of how often each team makes and allows passes of 20 or more yards" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/turnovers.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/turnovers.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each team's giveaways and takeaways per game" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/luck.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/luck.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each team's average point difference and share of games won" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/home_away.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/home_away.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each team's average point difference at home and on the road" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/expectations.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/expectations.jpg" width="1080" height="1350" loading="lazy" alt="Bars of how many points better or worse than the betting line each team does" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/early_downs.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/early_downs.jpg" width="1080" height="1350" loading="lazy" alt="Chart of how often each team passes on 1st and 2nd down and the points those plays add" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/takeaway_luck.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/takeaway_luck.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each defense's interceptions per game and the share of opponents' fumbles it recovered" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/third_downs.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/third_downs.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each team's 3rd down success on offense and defense" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_game.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_game.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each team's points added running and points saved against the run" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_offense_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_offense_1.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of yards per carry by direction for the 16 best running teams" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_offense_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_offense_2.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of yards per carry by direction for the other 16 teams" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_defense_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_defense_1.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of yards per carry allowed by direction for the 16 easiest teams to run on" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_defense_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/run_defense_2.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of yards per carry allowed by direction for the 16 hardest teams to run on" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/quarters_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/quarters_1.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of points scored and allowed by quarter for the 16 highest-scoring teams" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/quarters_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/quarters_2.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of points scored and allowed by quarter for the other 16 teams" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/close_games.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/close_games.jpg" width="1080" height="1350" loading="lazy" alt="Bars of each team's wins minus losses in close games" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/good_teams.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/good_teams.jpg" width="1080" height="1350" loading="lazy" alt="Bars of each team's wins minus losses against winning teams" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fast_starts.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fast_starts.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each team's point difference in the first four weeks and since then" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/schedule_difficulty.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/schedule_difficulty.jpg" width="1080" height="1350" loading="lazy" alt="Chart of how good each team's past and remaining opponents are" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/team_ages.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/team_ages.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each team's average age and win rate" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/season_map_1.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/season_map_1.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of every game's point difference for the 16 best teams" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/season_map_2.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/season_map_2.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of every game's point difference for the other 16 teams" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/defense_years.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/defense_years.jpg" width="1080" height="1350" loading="lazy" alt="Chart of points allowed per game last season and this season for every team" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/coach_wins.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/coach_wins.jpg" width="1080" height="1350" loading="lazy" alt="Chart of the share of games won before and after a coaching change" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/coach_defense.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/coach_defense.jpg" width="1080" height="1350" loading="lazy" alt="Chart of points allowed per game before and after a coaching change" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/power_rankings.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/power_rankings.jpg" width="1080" height="1350" loading="lazy" alt="Bars ranking every team by point margin plus opponent strength" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/power_movers.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/power_movers.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the teams that moved the most places in the power rankings in three weeks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_offense.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_offense.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of the fantasy points each offense scores per game by position" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/weak_spots.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/weak_spots.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of run yards, pass yards, third downs, big plays and touchdowns each defense allows" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/defense_ages.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/defense_ages.jpg" width="1080" height="1350" loading="lazy" alt="Bars of how much older or younger each defense is than the average" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_swing.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/def_swing.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each defense's average fantasy points and how much they change from week to week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/division_margins.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/division_margins.jpg" width="1080" height="1350" loading="lazy" alt="Bars of each division's average point margin against other divisions" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/week_1_scoring.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/week_1_scoring.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each team's points in Week 1 and its average since" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/opening_plays.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/opening_plays.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the teams that open the most games with a pass" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
   </div>
 
   <h2 id="fourth-downs">4th downs</h2>
@@ -69,6 +683,9 @@
     </figure>
     <figure>
       <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fourth_down_teams.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fourth_down_teams.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of how often each team goes for it on 4th down, by field position" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fourth_down_plays.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fourth_down_plays.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the 4th downs with the most yards needed that were converted" onerror="this.closest('figure').hidden = true"></a>
     </figure>
   </div>
 
@@ -92,7 +709,204 @@
     <figure>
       <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_rounds.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_rounds.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of how much rookies play by draft round and position" onerror="this.closest('figure').hidden = true"></a>
     </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_colleges.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_colleges.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten colleges whose rookies have played the most snaps" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_values.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_values.jpg" width="1080" height="1350" loading="lazy" alt="Chart of rookies' draft picks and fantasy points" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_classes.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_classes.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten teams whose rookies scored the most fantasy points" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_rookie_race.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_rookie_race.jpg" width="1080" height="1350" loading="lazy" alt="Lines of the top four rookie running backs and their yards so far, week by week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_rookie_race.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_rookie_race.jpg" width="1080" height="1350" loading="lazy" alt="Lines of the top four rookie receivers and their yards so far, week by week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_rookie_race.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_rookie_race.jpg" width="1080" height="1350" loading="lazy" alt="Lines of the top four rookie tight ends and their yards so far, week by week" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_defenders.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_defenders.jpg" width="1080" height="1350" loading="lazy" alt="Chart of rookie defenders' sacks and interceptions" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_qb_race.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_qb_race.jpg" width="1080" height="1350" loading="lazy" alt="Line chart of points added by week for the rookie quarterbacks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_debuts.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_debuts.jpg" width="1080" height="1350" loading="lazy" alt="Chart of each rookie's fantasy points in Week 1 and his average since" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
   </div>
-  <footer>Data: nflverse, Pro Football Reference and FTN Data (CC BY-SA 4.0)</footer>
+
+  <h2 id="draft">Draft and combine</h2>
+  <div class="gallery">
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/combine_forties.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/combine_forties.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten fastest 40 yard times at the newest combine, in college colors" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/speed_scores.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/speed_scores.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the best mixes of weight and 40 time in the last ten classes, in college colors" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fast_drafters.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fast_drafters.jpg" width="1080" height="1350" loading="lazy" alt="Bars of how much faster each team's draft picks run than others at the position" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_combine.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_combine.jpg" width="1080" height="1350" loading="lazy" alt="Chart of 40 yard times and rookie yards for running backs" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_combine.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_combine.jpg" width="1080" height="1350" loading="lazy" alt="Chart of 40 yard times and rookie yards for receivers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_combine.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_combine.jpg" width="1080" height="1350" loading="lazy" alt="Chart of 40 yard times and rookie yards for tight ends" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/db_combine.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/db_combine.jpg" width="1080" height="1350" loading="lazy" alt="Chart of 40 yard times and interceptions for defensive backs" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/pr_combine.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/pr_combine.jpg" width="1080" height="1350" loading="lazy" alt="Chart of broad jumps and sacks for pass rushers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/first_round_qbs.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/first_round_qbs.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often first-round quarterbacks become long-term starters by pick" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_ten_picks.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/top_ten_picks.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often each top ten pick makes a Pro Bowl" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/pick_values.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/pick_values.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of average career value by part of the draft" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/defensive_stars.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/defensive_stars.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the share of defensive Pro Bowls by draft round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/sacks_by_round.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/sacks_by_round.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the share of this season's sacks by draft round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/late_round_stars.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/late_round_stars.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the late picks with the most career value in the last ten drafts" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/draft_value.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/draft_value.jpg" width="1080" height="1350" loading="lazy" alt="Bars of how much more career value each team gets per pick than others in the same round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/drafted_kickers.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/drafted_kickers.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of field goals made by drafted and undrafted kickers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_rookie_rounds.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rb_rookie_rounds.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of rookie yards by draft round for running backs" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_rookie_rounds.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/wr_rookie_rounds.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of rookie yards by draft round for receivers" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_years.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/te_years.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of tight ends' receiving yards per game by year in the league" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_points_history.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/rookie_points_history.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often early picks score 10 fantasy points a game as rookies by position" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/draft_colleges.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/draft_colleges.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the colleges with the most players in the newest draft, in college colors" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/draft_positions.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/draft_positions.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of how many players each team drafted at each position" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/redraft.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/redraft.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the rookies with the most fantasy points, with the pick each one really was" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+  </div>
+
+  <h2 id="fun">Fun facts</h2>
+  <div class="gallery">
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/season_awards.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/season_awards.jpg" width="1080" height="1350" loading="lazy" alt="List of our season award winners and their stats" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/biggest_games.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/biggest_games.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's 10 biggest fantasy games" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/comebacks.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/comebacks.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the season's 10 biggest comebacks" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/colleges.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/colleges.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the colleges whose players score the most fantasy points" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/jersey_numbers.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/jersey_numbers.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the jersey numbers with the most touchdowns" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/height_touchdowns.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/height_touchdowns.jpg" width="1080" height="1350" loading="lazy" alt="Chart of players' heights and touchdown catches" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/longest_plays.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/longest_plays.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten longest plays this season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/final_scores.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/final_scores.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten most common final scores since 1999" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/referees.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/referees.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten referees with the most penalties per game" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/surprise_touchdowns.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/surprise_touchdowns.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the teams with the most touchdowns by linemen and defenders" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/first_names.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/first_names.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the first names with the most touchdowns" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_ages.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_ages.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the average age at each position" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/third_down_distance.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/third_down_distance.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often 3rd down works at each distance" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/points_by_roof.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/points_by_roof.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of average points indoors and outdoors" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/points_by_rest.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/points_by_rest.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of points scored by days of rest" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/stadiums.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/stadiums.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the ten highest-scoring stadiums" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/birthdays.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/birthdays.jpg" width="1080" height="1350" loading="lazy" alt="Bars of players' fantasy points on their birthday compared with their average" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/temperature.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/temperature.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the points scored in outdoor games by temperature since 1999" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kickoff_times.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/kickoff_times.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the points scored by kickoff time since 1999" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/home_by_round.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/home_by_round.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often the home team wins in the regular season and in each playoff round" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/super_bowls.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/super_bowls.jpg" width="1080" height="1350" loading="lazy" alt="Every Super Bowl score since the 1999 season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/lead_win_rates.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/lead_win_rates.jpg" width="1080" height="1350" loading="lazy" alt="Heat map of how often the team ahead wins by size of the lead and quarter" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/drive_lengths.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/drive_lengths.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often drives end in points by number of plays" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/opening_kick.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/opening_kick.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often the team that gets the ball first wins" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/season_starts.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/season_starts.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often teams make the playoffs after each start to the season" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/points_by_week.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/points_by_week.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of points per game by part of the season since 1999" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/upsets_by_week.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/upsets_by_week.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of how often the underdog wins by part of the season since 1999" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_sizes.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/position_sizes.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of average weight by position, with average height" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/career_lengths.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/career_lengths.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the average number of seasons players last by position" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/last_names.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/last_names.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the most common last names in the league" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+    <figure>
+      <a href="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fast_numbers.jpg"><img src="https://raw.githubusercontent.com/anthony-broderick/nfl-dashboard/images/fast_numbers.jpg" width="1080" height="1350" loading="lazy" alt="Bar chart of the jersey numbers with the fastest average 40 yard time" onerror="this.closest('figure').hidden = true"></a>
+    </figure>
+  </div>
+  <footer>Data: nflverse, Pro Football Reference and FTN Data (CC BY-SA 4.0). College colors: cfbfastR (CC BY 4.0)</footer>
 </body>
 </html>
