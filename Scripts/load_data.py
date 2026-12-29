@@ -54,16 +54,23 @@ GAME_HISTORY = {
     "home_coach": "TEXT", "away_coach": "TEXT",
 }
 DIVISIONS = {"team": "TEXT", "division": "TEXT"}
+# The coming season's games. Empty until the league announces them in May
+NEXT_GAMES = {
+    "game_id": "TEXT", "season": "INTEGER", "week": "INTEGER", "home_team": "TEXT", "away_team": "TEXT",
+    "home_rest": "INTEGER", "away_rest": "INTEGER", "roof": "TEXT",
+}
 # Every player's season totals since 2010, to compare seasons, rookies and draft rounds
 SEASONS = {
     "player_id": "TEXT", "season": "INTEGER", "player_name": "TEXT", "position": "TEXT", "team": "TEXT", "games": "INTEGER",
     "passing_yards": "INTEGER", "rushing_yards": "INTEGER", "receiving_yards": "INTEGER", "points": "REAL",
     "tackles": "INTEGER", "def_sacks": "REAL", "def_interceptions": "INTEGER", "fg_made": "INTEGER", "fg_att": "INTEGER",
+    "carries": "INTEGER", "targets": "INTEGER", "epa": "REAL",
 }
 # Everyone who ever played, with where he came from
 PEOPLE = {
     "player_id": "TEXT", "pfr_id": "TEXT", "name": "TEXT", "position": "TEXT", "birth_date": "TEXT",
     "rookie_season": "INTEGER", "last_season": "INTEGER", "draft_round": "INTEGER",
+    "latest_team": "TEXT", "status": "TEXT",
 }
 COMBINE = {
     "season": "INTEGER", "pfr_id": "TEXT", "name": "TEXT", "position": "TEXT", "college": "TEXT",
@@ -233,8 +240,11 @@ seasons = (
     nfl.load_player_stats(list(range(2010, SEASON + 1)), summary_level="reg")
     .filter(pl.col("player_id").is_not_null())
     .rename({"recent_team": "team"})
-    # nflverse takes 2 points for an interception, and our league takes 1
-    .with_columns((pl.col("fantasy_points_ppr") + pl.col("passing_interceptions").fill_null(0)).alias("points"),
+    # nflverse takes 2 points for an interception, and our league takes 1. It leaves out kickers' points
+    .with_columns((pl.col("fantasy_points_ppr").fill_null(0) + pl.col("passing_interceptions").fill_null(0)
+                   + 3 * pl.sum_horizontal("fg_made_0_19", "fg_made_20_29", "fg_made_30_39") + 4 * pl.col("fg_made_40_49").fill_null(0)
+                   + 5 * pl.sum_horizontal("fg_made_50_59", "fg_made_60_") + pl.col("pat_made").fill_null(0)).alias("points"),
+                  pl.sum_horizontal("passing_epa", "rushing_epa").alias("epa"),
                   (pl.col("def_tackles_solo") + pl.col("def_tackles_with_assist") + pl.col("def_tackle_assists")).alias("tackles"))
     .select(SEASONS.keys()).unique(["player_id", "season"])
 )
@@ -277,6 +287,7 @@ draft = (
 )
 college_colors = load_college_colors()
 divisions = nfl.load_teams().rename({"team_abbr": "team", "team_division": "division"}).select(DIVISIONS.keys())
+next_games = nfl.load_schedules().filter(pl.col("season") == SEASON + 1, pl.col("game_type") == "REG").select(NEXT_GAMES.keys())
 game_history = nfl.load_schedules().filter(pl.col("season") <= SEASON).select(GAME_HISTORY.keys())
 games = nfl.load_schedules(list(range(FIRST_GAMES_SEASON, SEASON + 1))).select(GAMES.keys())
 
@@ -317,6 +328,7 @@ fill_table("combine", COMBINE, "season, name, position, college", combine.unique
 fill_table("draft", DRAFT, "season, pick", draft)
 fill_table("college_colors", COLLEGE_COLORS, "college", college_colors)
 fill_table("divisions", DIVISIONS, "team", divisions)
+fill_table("next_games", NEXT_GAMES, "game_id", next_games)
 fill_table("game_history", GAME_HISTORY, "game_id", game_history)
 
 con.commit()

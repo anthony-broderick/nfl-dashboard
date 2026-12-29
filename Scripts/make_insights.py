@@ -1,6 +1,7 @@
 """Draws the Data Insights images from nfl.db, sized for an Instagram post (1080 x 1350)."""
 import math
 import sqlite3
+from collections import defaultdict
 from pathlib import Path
 
 import matplotlib
@@ -348,6 +349,14 @@ def above_below(name, rows, title, subtitle, credit, number="{:+.1f}"):
                 fontsize=18 * big, color=WHITE, ha="left" if side > 0 else "right", va="center")
     ax.axvline(0, color=WHITE, lw=2)
     save(fig, name)
+
+
+def by_position(rows):
+    """Splits rows into one list per position, in the same order."""
+    groups = defaultdict(list)
+    for row in rows:
+        groups[row["position"]].append(row)
+    return groups
 
 
 def by_team(rows):
@@ -770,7 +779,7 @@ def share_bars(name, rows, titles, subtitle, credit):
         save(fig, image)
 
 
-def schedule_map(name, rows, position, plural):
+def schedule_map(name, rows, position, plural, subtitle=""):
     """Every team's opponents by week. Yellow = that defense gives up a lot to the position."""
     if not rows:
         return
@@ -778,9 +787,10 @@ def schedule_map(name, rows, position, plural):
     cells = {(row["team"], row["week"]): row for row in rows}
     allowed = [row["allowed"] for row in rows]
     for (image, group), level in zip(halves(name, list(by_team(rows))), ["easiest", "hardest"]):
-        fig = new_image(f"Who has the {level} {position} schedule?",
+        order = f"{level.capitalize()} {'on top' if level == 'easiest' else 'at the bottom'}"
+        fig = new_image(f"Who has the {level} {position} schedule?", subtitle.format(order) if subtitle else
                         f"Yellow = gives up a lot to {plural}, through Week {rows[0]['last_week']}. "
-                        f"{level.capitalize()} {'on top' if level == 'easiest' else 'at the bottom'}", CREDIT)
+                        f"{order}", CREDIT)
         ax = fig.add_axes([0.16, 0.05, 0.78, 0.775])
         grid = [[cells.get((team, week)) for week in range(1, weeks + 1)] for team in group]
         heat_map(ax, [[cell and cell["allowed"] for cell in line] for line in grid],
@@ -829,6 +839,58 @@ def two_sides(name, rows, title, subtitle, credit):
         ax.text(0.5, 0.82, row["name"], fontproperties=TEXT, fontsize=34, color=WHITE, ha="center", va="center")
         ax.text(0.5, 0.48, text, fontproperties=HEADING, fontsize=82, color=color, ha="center", va="center")
         ax.text(0.5, 0.17, row["note"], fontproperties=TEXT, fontsize=26, color=WHITE, ha="center", va="center")
+    save(fig, name)
+
+
+def needs_map(name, rows, jobs, title, subtitle, credit, picks=None):
+    """A row per team and a column per job, yellow where the team is worst. Shows its place, or how many picks it spent there."""
+    if not rows:
+        return
+    fig = new_image(title, subtitle, credit)
+    ax = fig.add_axes([0.16, 0.05, 0.78, 0.755])
+    heat_map(ax, [[(row[job] - 1) / 31 for job in jobs] for row in rows],
+             [[str(row[job]) if picks is None else str(picks.get((row["team"], job), "")) for job in jobs] for row in rows], 0, 1, 24 if len(rows) <= 16 else 18)
+    heat_labels(ax, jobs.values(), [], 20)
+    ax.xaxis.tick_top()
+    team_labels(ax, [row["team"] for row in rows], len(jobs))
+    save(fig, name)
+
+
+def division_card(name, teams, everyone, title, subtitle, stats, credit):
+    """The four teams of a division side by side. Yellow = near the top of the league. stats = (label, key, format, is lower better)."""
+    fig = new_image(title, subtitle, credit)
+    ax = fig.add_axes([0.30, 0.055, 0.64, 0.68])
+    levels = []
+    for _, key, _, low in stats:
+        order = sorted((team[key] for team in everyone), reverse=not low)
+        levels.append([1 - order.index(team[key]) / (len(order) - 1) for team in teams])
+    heat_map(ax, levels, [[number.format(team[key]) for team in teams] for _, key, number, _ in stats], 0, 1, 30)
+    heat_labels(ax, [], [label for label, *_ in stats], 24)
+    ax.set_xticks([])
+    top = fig.add_axes([0.30, 0.74, 0.64, 0.12])
+    top.set(xlim=(0, len(teams)), ylim=(0, 1))
+    top.axis("off")
+    for i, team in enumerate(teams):
+        add_badge(top, team["team"], i + 0.5, 0.45, 100)
+    save(fig, name)
+
+
+def cheat_sheet(name, columns, title, subtitle, credit):
+    """The best players at each position in columns, on one page."""
+    fig = new_image(title, subtitle, credit)
+    ax = fig.add_axes([0.06, 0.05, 0.88, 0.815], facecolor=DARK)
+    longest = max(len(rows) for rows in columns.values())
+    ax.set(xlim=(0, len(columns)), ylim=(longest + 0.1, -1.1), xticks=[], yticks=[])
+    ax.spines[:].set_visible(False)
+    for i, (heading, rows) in enumerate(columns.items()):
+        ax.text(i + 0.5, -0.5, heading, fontproperties=HEADING, fontsize=26, color=YELLOW, ha="center", va="center")
+        if i:
+            ax.axvline(i, color=WHITE, alpha=0.4, lw=1)
+        for j, row in enumerate(rows):
+            add_badge(ax, row["team"], i + 0.14, j + 0.5, 34)
+            lasts = [other["player"].split(".", 1)[-1] for other in rows]
+            last = row["player"] if lasts.count(lasts[j]) > 1 else lasts[j]
+            ax.text(i + 0.26, j + 0.52, f"{row['place']}. {last}", fontproperties=TEXT, fontsize=18 if len(last) <= 10 else 14, color=WHITE, va="center")
     save(fig, name)
 
 
@@ -1573,6 +1635,129 @@ if __name__ == "__main__":
     bar_list("career_lengths", run(con, "career_lengths"), "Which positions last the longest?", "Average seasons, first to last, for 2005 to 2014 rookies", CREDIT)
     bar_list("last_names", run(con, "last_names"), "How many Smiths play in the NFL?", "Players with the same last name this season", CREDIT, "{:.0f}")
     bar_list("position_sizes", run(con, "position_sizes"), "How big are NFL players?", "Average weight in pounds and height", CREDIT, "{:.0f}")
+
+    # Next season, once this one is almost over
+    con.execute(f"CREATE TEMP TABLE season_predictions AS {(QUERIES / 'season_predictions.sql').read_text()}")
+    ranked = by_position([dict(row) for row in con.execute("SELECT * FROM season_predictions ORDER BY position, place")])
+    names = {"QB": "quarterbacks", "RB": "running backs", "WR": "receivers", "TE": "tight ends", "K": "kickers", "DEF": "defenses"}
+    if games and max(row["week"] for row in games) >= 14 and ranked["QB"]:
+        coming_season = ranked["QB"][0]["season"]
+        guess = "Predicted fantasy points per game"
+        for position, plural in names.items():
+            bar_list(f"{position.lower()}_season_rankings", [{**row, "name": row["player"].split(".", 1)[-1], "note": f"{row['before']:.1f} in {coming_season - 1}"} for row in ranked[position][:10]],
+                     f"The best {plural} of {coming_season}", guess + ". Early look", ppr if position != "DEF" else CREDIT)
+        swings = by_position(run(con, "breakouts"))
+        for position in ("QB", "RB", "WR", "TE"):
+            young = [row for row in swings[position] if row["kind"] == "young"][:10]
+            bar_list(f"{position.lower()}_breakouts", [{**row, "name": row["player"], "note": f"year {row['years'] + 1}, {row['before']:.1f} in {coming_season - 1}"} for row in young],
+                     f"{coming_season} breakout {names[position]}", f"Predicted points per game, not a top {12 if position in ('QB', 'TE') else 24} {position} yet", ppr)
+            falling = sorted((row for row in swings[position] if row["kind"] == "falling"), key=lambda row: row["change"])[:10]
+            bar_list(f"{position.lower()}_fades", [{**row, "name": row["player"], "value": -row["change"], "note": f"{row['before']:.1f} to {row['value']:.1f} a game"} for row in falling],
+                     f"{coming_season} bust risks: {names[position]}", "Biggest predicted drop in points per game", ppr, "-{:.1f}")
+            rows = ranked[position]
+            steps = [place for place in ((4, 8, 12, 16, 20, 24) if position in ("QB", "TE") else (6, 12, 18, 24, 30, 36, 42, 48)) if place <= len(rows)]
+            bar_list(f"{position.lower()}_waiting", [{"name": f"No. {place}", "note": rows[place - 1]["player"], "value": 17 * (rows[0]["value"] - rows[place - 1]["value"])} for place in steps],
+                     f"The cost of waiting on a {position}", f"Points lost over a season next to {rows[0]['player']}, predicted for {coming_season}", ppr, "{:.0f}")
+        lucky = by_position(run(con, "lucky_units"))
+        for position, what in [("DEF", "points added allowed (EPA)"), ("K", "field goal tries")]:
+            for image, title, sign in [("breakouts", "Better than their points say", 1), ("fades", "Worse than their points say", -1)]:
+                rows = sorted((row for row in lucky[position] if row["change"] * sign > 0), key=lambda row: -row["change"] * sign)[:10]
+                bar_list(f"{position.lower()}_{image}", [{**row, "name": row["player"], "value": abs(row["change"]), "note": f"No. {row['fantasy']} in points, No. {row['lasting']} here"} for row in rows],
+                         title, f"{names[position].capitalize()}: places apart in fantasy points and {what}", CREDIT, "{:.0f}")
+        rows = run(con, "free_kickers")
+        bar_list("free_kickers", [{key: value for key, value in row.items() if key != "team"} for row in rows], "Is the best kicker worth it?", "Fantasy points per game this season, 12-team league", CREDIT)
+        cheat_sheet("cheat_sheet", {"QB": ranked["QB"][:20], "RB": ranked["RB"][:20], "WR": ranked["WR"][:20], "TE": ranked["TE"][:20]},
+                    f"The {coming_season} cheat sheet", "Our season predictions, best on top. A full point per catch", CREDIT)
+        cheat_sheet("cheat_sheet_flex", {"RB 21 to 40": ranked["RB"][20:40], "WR 21 to 40": ranked["WR"][20:40], "Defenses": ranked["DEF"][:20], "Kickers": ranked["K"][:20]},
+                    f"The {coming_season} cheat sheet", "The next backs and receivers, defenses and kickers", CREDIT)
+
+    # What teams need, and the draft that follows
+    needs = run(con, "team_needs") if games and max(row["week"] for row in games) >= 4 else []      # one game says too little
+    jobs = {"qb": "QB", "rb": "RB", "wr": "WR", "te": "TE", "line": "Line", "rush": "Pass\nrush", "run_defense": "Run\ndefense", "coverage": "Cover-\nage"}
+    for half in ("AFC", "NFC"):
+        rows = [row for row in needs if row["division"].startswith(half)]
+        needs_map(f"team_needs_{half.lower()}", rows, jobs, f"What does every {half} team need?",
+                  "Place in the league this season, yellow = biggest need", ppr)
+    drafted = run(con, "new_picks")
+    if drafted:
+        picks = {(row["team"], row["job"]): row["picks"] for row in drafted}
+        for half in ("AFC", "NFC"):
+            needs_map(f"needs_and_picks_{half.lower()}", [row for row in needs if row["division"].startswith(half)], jobs, f"Did the {half} draft what it needed?",
+                      f"{drafted[0]['season']} picks in rounds 1 to 4, yellow = biggest need", ROOKIE_CREDIT, picks)
+        needs_map("defense_needs_and_picks", sorted(needs, key=lambda row: -row["rush"] - row["run_defense"] - row["coverage"]),
+                  {"rush": "Pass rush\n(linemen)", "run_defense": "Run defense\n(linebackers)", "coverage": "Coverage\n(backs)"}, "Who fixed the defense?",
+                  f"{drafted[0]['season']} picks in rounds 1 to 4, yellow = weak spot, weakest defense on top", ROOKIE_CREDIT, picks)
+    rows = run(con, "rookie_predictions")
+    if rows:
+        bar_list("rookie_season_rankings", rows, f"The best rookies of {rows[0]['season']}", "Predicted points per game, from past picks at his spot", ROOKIE_CREDIT)
+    rows = run(con, "rookie_qb_help")
+    quadrant("rookie_qb_help", rows, "hit", "catchers", "What help do the rookie QBs get?", f"Drafted in {rows[0]['season']}, his team this season" if rows else "",
+             "Dropbacks with a sack or hit", "Points a game by receivers and tight ends", ["Ready to win", "Good catchers, bad line", "Good line, few catchers", "On his own"], ppr, "{x:.0%}", "{x:.0f}")
+
+    # This season next to the last one
+    for name, title, subtitle in [("team_years", "Who got better, who got worse?", "Average point margin"), ("qb_years", "Which QBs got better?", "Points added per game (EPA)")]:
+        rows = run(con, name)
+        quadrant(name, rows, "before", "now", title, subtitle, f"In {rows[0]['season'] - 1}" if rows else "", f"In {rows[0]['season']}" if rows else "", better if name == "qb_years" else rough,
+                 CREDIT, "{x:.0f}", "{x:.0f}")
+    bar_list("rare_plays", run(con, "rare_plays"), "The rarest plays of the season", "Times each one happened", CREDIT, "{:.0f}")
+    if needs:
+        cards = {row["team"]: dict(row) for row in needs}
+        for row in run(con, "turnovers"):
+            cards[row["team"]].update(row)
+        for row in power:
+            cards[row["team"]]["rating"] = row["value"]
+        for team, card in cards.items():
+            played = teams[team]
+            card["wins"] = sum((row["margin"] > 0) + (row["margin"] == 0) / 2 for row in played) / len(played)
+            card["scored"], card["allowed"] = (sum(row[key] for row in played) / len(played) for key in ("scored", "allowed"))
+        stats = [("Games won", "wins", "{:.0%}", False), ("Points scored", "scored", "{:.1f}", False), ("Points allowed", "allowed", "{:.1f}", True), ("Power rating", "rating", "{:+.1f}", False),
+                 ("QB play", "qb", "No. {}", True), ("RB points", "rb", "No. {}", True), ("WR points", "wr", "No. {}", True), ("TE points", "te", "No. {}", True), ("Protection", "line", "No. {}", True),
+                 ("Pass rush", "rush", "No. {}", True), ("Run defense", "run_defense", "No. {}", True), ("Coverage", "coverage", "No. {}", True), ("Giveaways", "giveaways", "{:.1f}", True), ("Takeaways", "takeaways", "{:.1f}", False)]
+        for division in sorted({card["division"] for card in cards.values()}):
+            division_card(f"preview_{division.lower().replace(' ', '_')}", [card for card in cards.values() if card["division"] == division], list(cards.values()),
+                          f"The {division}, side by side", f"Per game and league places, {needs[0]['season']} season. Yellow = near the top", stats, ppr)
+
+    # After the season: who moved, and what they left behind
+    moved = by_position(run(con, "new_teams"))
+    if moved:
+        old = moved["QB"][0]["season"]
+        for position, plural in {**names, "DEF": "defenders"}.items():
+            bar_list(f"{position.lower()}_on_new_teams", moved[position][:10], f"{plural.capitalize()} on new teams", f"{'Tackle, sack and pick' if position == 'DEF' else 'Fantasy'} points in {old}",
+                     CREDIT if position in ("DEF", "K") else ppr, "{:.0f}")
+        best = sorted((row for position in ("QB", "RB", "WR", "TE") for row in moved[position]), key=lambda row: -row["value"])[:10]
+        bar_list("biggest_moves", best, "The biggest moves", f"Fantasy points in {old} by players with a new team", ppr, "{:.0f}")
+        left = by_position(run(con, "left_behind"))
+        for position, word in [("RB", "carries"), ("WR", "targets"), ("TE", "targets")]:
+            bar_list(f"{position.lower()}_left_behind", left[position][:10], f"Whose {word} are up for grabs?", f"Share of {names[position].removesuffix('s')} {word} in {old} by players who left", CREDIT, "{:.0%}")
+
+    # The coming schedule, once the league announces it
+    schedule = run(con, "next_schedule")
+    if schedule:
+        year = schedule[0]["season"]
+        rows = [{**row, "allowed": row["points"], "last_week": 0} for row in schedule]
+        schedule_map("def_schedule", rows, "DEF", "defenses", f"Yellow = scored a lot in {year - 1}. {{}}")
+        by_club = by_team(schedule)
+        above_below("rest_days", [{"team": team, "value": sum(row["extra_rest"] for row in rows), "note": f"{sum(row['rest'] < 7 for row in rows)} short weeks"} for team, rows in by_club.items()],
+                    "Who gets the most rest?", f"Days of rest next to the opponents, {year} schedule", CREDIT, "{:+.0f}")
+        roofs = {team: sum(row["indoors"] for row in rows) for team, rows in by_club.items()}
+        first = {row["team"]: row for row in reversed(ranked["K"])}      # one kicker per team
+        best = sorted(first.values(), key=lambda row: (-roofs[row["team"]], row["place"]))[:10]
+        bar_list("kicker_roofs", [{**row, "name": row["player"], "note": f"No. {row['place']} in our {year} rankings", "value": roofs[row["team"]]} for row in best],
+                 "Which kickers play under a roof?", f"Games in a stadium with a roof, {year} schedule", CREDIT, "{:.0f}")
+        week_1 = by_position(run(con, "week_1_predictions"))
+        for position, plural in names.items():
+            rankings(f"{position.lower()}_week_1", week_1[position], f"Week 1 {plural}", ppr if position != "DEF" else CREDIT)
+
+    # The Super Bowl teams, once both are known
+    stars = run(con, "super_bowl_stars")
+    if stars:
+        lines = [("Points a game", "points", "{:.1f}", False), ("Yards a game", "yards", "{:.0f}", False), ("Touchdowns", "tds", "{:.0f}", False), ("Best game", "best", "{:.1f}", False), ("Games", "games", "{:.0f}", False)]
+        rush = [("Pressures", "pressures", "{:.0f}", False), ("Sacks", "sacks", "{:.1f}", False), ("QB hits", "hits", "{:.0f}", False), ("Games", "games", "{:.0f}", False)]
+        for position, word in [("RB", "running back"), ("WR", "receiver"), ("TE", "tight end"), ("PR", "pass rusher")]:
+            pair = [row for side in ("away", "home") for row in stars if row["position"] == position and row["side"] == side and row["place"] == 1]
+            if len(pair) == 2:
+                versus_card(f"super_bowl_{position.lower()}", *pair, "Super Bowl stars", f"The top {word} on each side. Green = better this season", rush if position == "PR" else lines, ROOKIE_CREDIT if position == "PR" else ppr)
+        bar_list("super_bowl_colleges", run(con, "super_bowl_colleges"), "Super Bowl colleges", "Players on the two teams who played this season", COLLEGE_CREDIT, "{:.0f}")
 
     # Cards for the coming game of the week
     coming = [row for row in run(con, "game_of_week") if row["rank"] == 1 and row["home_score"] is None]
