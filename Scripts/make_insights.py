@@ -815,6 +815,23 @@ def versus_card(name, left, right, title, subtitle, stats, credit):
     save(fig, name)
 
 
+def two_sides(name, rows, title, subtitle, credit):
+    """Two shares that add up to 100% next to each other: the higher one in green, the lower one in red."""
+    if len(rows) != 2:
+        return
+    fig = new_image(title, subtitle, credit)
+    texts = [f"{row['value']:.1%}" for row in rows]
+    for i, (row, text) in enumerate(zip(rows, texts)):
+        ax = fig.add_axes([0.06 + 0.45 * i, 0.27, 0.43, 0.42], facecolor=DARK)
+        ax.set(xlim=(0, 1), ylim=(0, 1), xticks=[], yticks=[])
+        ax.spines[:].set(color=WHITE, lw=2)
+        color = WHITE if texts[0] == texts[1] else "#7ee0a1" if row["value"] > 0.5 else "#ff9c9c"
+        ax.text(0.5, 0.82, row["name"], fontproperties=TEXT, fontsize=34, color=WHITE, ha="center", va="center")
+        ax.text(0.5, 0.48, text, fontproperties=HEADING, fontsize=82, color=color, ha="center", va="center")
+        ax.text(0.5, 0.17, row["note"], fontproperties=TEXT, fontsize=26, color=WHITE, ha="center", va="center")
+    save(fig, name)
+
+
 def win_chance(name, rows):
     """A line of one team's chance to win, play by play."""
     if not rows:
@@ -1531,7 +1548,7 @@ if __name__ == "__main__":
                 "Which division is the best?", "Average point margin against other divisions this season", CREDIT)
     openers = sorted(run(con, "opening_plays"), key=lambda row: -row["value"])[:10]
     bar_list("opening_plays", [{**row, "name": row["team"]} for row in openers], "Who comes out throwing?", "First play of the game is a pass, this season", CREDIT, "{:.0%}")
-    bar_list("opening_kick", run(con, "opening_kick"), "Take the ball or wait?", "How often each side wins this season", CREDIT, "{:.1%}")
+    two_sides("opening_kick", run(con, "opening_kick"), "Take the ball or wait?", "How often each side wins this season", CREDIT)
     above_below("defense_ages", run(con, "defense_ages"), "Which defenses are old?", "Years older or younger than the average defense", ROOKIE_CREDIT)
     coaches = run(con, "new_coaches")
     if len(coaches) >= 3:
