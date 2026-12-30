@@ -825,6 +825,27 @@ def versus_card(name, left, right, title, subtitle, stats, credit):
     save(fig, name)
 
 
+def lineup(name, rows, title, credit):
+    """The best possible fantasy lineup of one week, from QB to defense, with its total at the bottom."""
+    if len(rows) < 9:      # a spot without a player
+        return
+    fig = new_image(title, f"The most fantasy points at every spot in Week {rows[0]['week']}", credit)
+    ax = fig.add_axes([0, 0.05, 1, 0.82])
+    ax.set(xlim=(0, 1080), ylim=(1107, 0))
+    ax.axis("off")
+    for i, row in enumerate(rows):
+        middle = 66 + i * 106
+        ax.add_patch(Rectangle((65, middle - 45), 950, 90, facecolor=DARK, edgecolor=WHITE, lw=2))
+        ax.text(145, middle, row["slot"], fontproperties=HEADING, fontsize=34, color=YELLOW, ha="center", va="center")
+        add_badge(ax, row["team"], 272, middle, 76)
+        ax.text(338, middle + 5, row["name"], fontproperties=TEXT, fontsize=34, color=WHITE, va="center")
+        ax.text(985, middle, f"{row['points']:.1f}", fontproperties=HEADING, fontsize=38, color=WHITE, ha="right", va="center")
+    ax.add_patch(Rectangle((65, 975), 950, 100, facecolor=DARK, edgecolor=YELLOW, lw=3))
+    ax.text(100, 1025, "Total", fontproperties=HEADING, fontsize=42, color=YELLOW, va="center")
+    ax.text(985, 1025, f"{sum(row['points'] for row in rows):.1f}", fontproperties=HEADING, fontsize=50, color=YELLOW, ha="right", va="center")
+    save(fig, name)
+
+
 def two_sides(name, rows, title, subtitle, credit):
     """Two shares that add up to 100% next to each other: the higher one in green, the lower one in red."""
     if len(rows) != 2:
@@ -1472,6 +1493,13 @@ if __name__ == "__main__":
 
     # Games
     bar_list("comebacks", run(con, "comebacks"), "The biggest comebacks", "Most points down before winning, this season", CREDIT, "{:.0f}")
+    # every defense's real points. Week 1 has no predictions, so it gets empty ones for def_results.sql
+    con.execute("""INSERT INTO past_def_predictions (team, week, matchup) SELECT d.team, 1, '' FROM divisions d
+                   WHERE NOT EXISTS (SELECT 1 FROM past_def_predictions WHERE week = 1)""")
+    con.execute("CREATE TEMP TABLE def_scores AS " + (QUERIES / "def_results.sql").read_text())
+    spots = run(con, "perfect_lineup")
+    lineups = [[row for row in spots if row["week"] == week] for week in sorted({row["week"] for row in spots}, reverse=True)]
+    lineup("perfect_lineup", lineups[0], "The perfect lineup", CREDIT + f". Scoring: {catch}")
     bar_list("biggest_games", run(con, "biggest_games"), "The biggest games", f"Fantasy points in one game, {catch}", CREDIT)
     bar_list("longest_plays", run(con, "longest_plays"), "The longest plays", "Yards gained, this season", CREDIT, "{:.0f}")
     bar_list("final_scores", run(con, "final_scores"), "The most common final scores", "Games since 1999", CREDIT, "{:.0f}")

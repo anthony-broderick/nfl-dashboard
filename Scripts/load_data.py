@@ -53,7 +53,7 @@ GAME_HISTORY = {
     "stadium": "TEXT", "home_rest": "INTEGER", "away_rest": "INTEGER", "spread_line": "REAL",
     "home_coach": "TEXT", "away_coach": "TEXT",
 }
-DIVISIONS = {"team": "TEXT", "division": "TEXT"}
+DIVISIONS = {"team": "TEXT", "division": "TEXT", "nick": "TEXT"}
 # The coming season's games. Empty until the league announces them in May
 NEXT_GAMES = {
     "game_id": "TEXT", "season": "INTEGER", "week": "INTEGER", "home_team": "TEXT", "away_team": "TEXT",
@@ -286,7 +286,7 @@ draft = (
     .with_columns(pl.col("team").replace(PFR_TEAMS), full_college("college")).select(DRAFT.keys())
 )
 college_colors = load_college_colors()
-divisions = nfl.load_teams().rename({"team_abbr": "team", "team_division": "division"}).select(DIVISIONS.keys())
+divisions = nfl.load_teams().rename({"team_abbr": "team", "team_division": "division", "team_nick": "nick"}).select(DIVISIONS.keys())
 next_games = nfl.load_schedules().filter(pl.col("season") == SEASON + 1, pl.col("game_type") == "REG").select(NEXT_GAMES.keys())
 game_history = nfl.load_schedules().filter(pl.col("season") <= SEASON).select(GAME_HISTORY.keys())
 games = nfl.load_schedules(list(range(FIRST_GAMES_SEASON, SEASON + 1))).select(GAMES.keys())
