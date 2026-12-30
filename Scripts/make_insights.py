@@ -825,11 +825,11 @@ def versus_card(name, left, right, title, subtitle, stats, credit):
     save(fig, name)
 
 
-def lineup(name, rows, title, credit):
+def lineup(name, rows, title, credit, subtitle="The most fantasy points at every spot"):
     """The best possible fantasy lineup of one week, from QB to defense, with its total at the bottom."""
     if len(rows) < 9:      # a spot without a player
         return
-    fig = new_image(title, f"The most fantasy points at every spot in Week {rows[0]['week']}", credit)
+    fig = new_image(title, f"{subtitle} in Week {rows[0]['week']}", credit)
     ax = fig.add_axes([0, 0.05, 1, 0.82])
     ax.set(xlim=(0, 1080), ylim=(1107, 0))
     ax.axis("off")
@@ -843,6 +843,70 @@ def lineup(name, rows, title, credit):
     ax.add_patch(Rectangle((65, 975), 950, 100, facecolor=DARK, edgecolor=YELLOW, lw=3))
     ax.text(100, 1025, "Total", fontproperties=HEADING, fontsize=42, color=YELLOW, va="center")
     ax.text(985, 1025, f"{sum(row['points'] for row in rows):.1f}", fontproperties=HEADING, fontsize=50, color=YELLOW, ha="right", va="center")
+    save(fig, name)
+
+
+def division_table(name, rows, title, subtitle, credit):
+    """A row per division: its total, then its four teams from best to worst. Green = above zero, red = below."""
+    if not rows:
+        return
+    fig = new_image(title, subtitle, credit)
+    ax = fig.add_axes([0, 0.05, 1, 0.82])
+    ax.set(xlim=(0, 1080), ylim=(1107, 0))
+    ax.axis("off")
+    divisions = list(dict.fromkeys(row["division"] for row in rows))
+    for i, division in enumerate(divisions):
+        teams = [row for row in rows if row["division"] == division]
+        middle = 72 + i * 137
+        ax.add_patch(Rectangle((65, middle - 61), 950, 122, facecolor=DARK, edgecolor=WHITE, lw=2))
+        ax.text(170, middle, f"{teams[0]['total']:+d}" if teams[0]["total"] else "0", fontproperties=HEADING, fontsize=46, color=YELLOW, ha="center", va="center")
+        ax.text(350, middle, division.replace(" ", "\n"), fontproperties=TEXT, fontsize=27, color=WHITE, ha="center", va="center", linespacing=1)
+        for x, row in zip((502, 645, 788, 931), teams):
+            add_badge(ax, row["team"], x, middle - 21, 62)
+            ax.add_patch(Rectangle((x - 58, middle + 18), 116, 36, facecolor=GREEN if row["value"] > 0 else RED if row["value"] else BLUE))
+            ax.text(x, middle + 38, f"{row['value']:+d}" if row["value"] else "0", fontproperties=TEXT, fontsize=24, color=WHITE, ha="center", va="center")
+    save(fig, name)
+
+
+def team_grid(name, rows, title, subtitle, credit):
+    """Every team in boxes, from most to fewest points."""
+    fig = new_image(title, subtitle, credit)
+    ax = fig.add_axes([0, 0.05, 1, 0.82])
+    ax.set(xlim=(0, 1080), ylim=(1107, 0))
+    ax.axis("off")
+    for i, row in enumerate(rows):
+        x, y = 65 + i % 4 * 241, 12 + i // 4 * 136
+        ax.add_patch(Rectangle((x, y), 227, 122, facecolor=DARK, edgecolor=WHITE, lw=2))
+        ax.text(x + 12, y + 24, i + 1, fontproperties=TEXT, fontsize=18, color=YELLOW, va="center")
+        add_badge(ax, row["team"], x + 74, y + 61, 80)
+        ax.text(x + 168, y + 63, f"{row['value']:.1f}", fontproperties=TEXT, fontsize=29, color=WHITE, ha="center", va="center")
+    save(fig, name)
+
+
+def draft_card(name, rows, title, subtitle, credit):
+    """One team's fantasy points per game at each position next to the league average. Its worst place gets a yellow box."""
+    fig = new_image(title, subtitle, credit)
+    ax = fig.add_axes([0, 0.05, 1, 0.82])
+    ax.set(xlim=(0, 1080), ylim=(1107, 0))
+    ax.axis("off")
+    badge = BADGES[rows[0]["team"]]
+    color = np.median(badge[60:-60, 60:-60, :3], axis=(0, 1))
+    pixel = 380 / max(max(row["points"], row["average"]) for row in rows)
+    need = max(rows, key=lambda row: (row["place"], row["average"] - row["points"]))
+    for i, row in enumerate(rows):
+        middle = 115 + i * 219
+        ax.add_patch(Rectangle((65, middle - 100), 950, 200, facecolor=DARK, edgecolor=YELLOW if row is need else WHITE, lw=5 if row is need else 2))
+        ax.text(145, middle, row["position"], fontproperties=HEADING, fontsize=42, color=YELLOW, ha="center", va="center")
+        for y, value, words in [(middle - 38, row["points"], row["nick"]), (middle + 48, row["average"], "Average team")]:
+            ax.text(228, y - 33, words, fontproperties=TEXT, fontsize=19, color=WHITE, va="center")
+            if words == "Average team":
+                ax.add_patch(Rectangle((228, y - 17), value * pixel, 34, facecolor=WHITE, alpha=0.75))
+            else:
+                ax.add_patch(Rectangle((228, y - 17), max(value, 0) * pixel, 34, facecolor=color, edgecolor=WHITE, lw=1.5))
+            ax.text(240 + max(value, 0) * pixel, y + 2, f"{value:.1f}", fontproperties=TEXT, fontsize=24, color=WHITE, va="center")
+        gap = round(row["points"] - row["average"], 1) + 0.0
+        ax.text(865, middle - 22, f"{gap:+.1f}" if gap else "0", fontproperties=HEADING, fontsize=50, color="#7ee0a1" if gap > 0 else "#ff9c9c" if gap else WHITE, ha="center", va="center")
+        ax.text(865, middle + 38, f"No. {row['place']} of 32", fontproperties=TEXT, fontsize=24, color=WHITE, ha="center", va="center")
     save(fig, name)
 
 
@@ -1509,6 +1573,22 @@ if __name__ == "__main__":
                  "The top 10 perfect lineups", f"Best possible points in a week, and its star, through Week {best[0][0]['last_week']}", CREDIT + f". Scoring: {catch}")
         for i, title in enumerate(["The best perfect lineup", "The second best lineup", "The third best lineup"], 1):
             lineup(f"perfect_lineup_{i}", best[i - 1], title, CREDIT + f". Scoring: {catch}")
+    groups = defaultdict(list)
+    for row in run(con, "team_lineups"):
+        groups[row["team"]].append(row)
+    ranking = sorted(({"team": team, "value": round(sum(row["points"] for row in rows), 1), "week": rows[0]["week"]} for team, rows in groups.items()), key=lambda row: (-row["value"], row["team"]))
+    own = CREDIT + f". Scoring: {catch}"
+    team_grid("team_fantasy", ranking, "Fantasy points by team", f"QB, 2 RB, 2 WR, TE, FLEX, K and DEF, Week {ranking[0]['week']}", own)
+    for image, words, row in [("team_fantasy_best", "best", ranking[0]), ("team_fantasy_worst", "worst", ranking[-1])]:
+        rows = groups[row["team"]]
+        lineup(image, rows, f"The {words} team: {rows[0]['nick']}", own, f"The {rows[0]['nick']}' top scorer at every spot")
+    margins = run(con, "division_points")
+    division_table("division_points", margins, "Point differential by division", f"Points won or lost by this season, through Week {margins[0]['last_week']}", CREDIT)
+    worst = run(con, "draft_help") if margins[0]["last_week"] >= 4 else []      # a few games say too little
+    for i in range(1, 4 if worst else 1):
+        rows = [row for row in worst if row["spot"] == i]
+        draft_card(f"who_to_draft_{i}", rows, f"Who should the {rows[0]['nick']} draft?",
+                   f"Fantasy points per game, {rows[0]['record']} through Week {rows[0]['last_week']}. Yellow = biggest need", own)
     bar_list("biggest_games", run(con, "biggest_games"), "The biggest games", f"Fantasy points in one game, {catch}", CREDIT)
     bar_list("longest_plays", run(con, "longest_plays"), "The longest plays", "Yards gained, this season", CREDIT, "{:.0f}")
     bar_list("final_scores", run(con, "final_scores"), "The most common final scores", "Games since 1999", CREDIT, "{:.0f}")
