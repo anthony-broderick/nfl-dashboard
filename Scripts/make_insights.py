@@ -1500,6 +1500,15 @@ if __name__ == "__main__":
     spots = run(con, "perfect_lineup")
     lineups = [[row for row in spots if row["week"] == week] for week in sorted({row["week"] for row in spots}, reverse=True)]
     lineup("perfect_lineup", lineups[0], "The perfect lineup", CREDIT + f". Scoring: {catch}")
+    if len(lineups) >= 10:
+        best = sorted(lineups, key=lambda rows: -sum(row["points"] for row in rows))[:10]
+        stars = [max(rows, key=lambda row: row["points"]) for rows in best]
+        bar_list("perfect_lineups", [{"team": star["team"], "name": f"Week {star['week']}", "last_week": star["last_week"],
+                                      "note": f"{star['name'].split(' ', 1)[-1]}, {star['points']:.1f}", "value": sum(row["points"] for row in rows)}
+                                     for star, rows in zip(stars, best)],
+                 "The top 10 perfect lineups", f"Best possible points in a week, and its star, through Week {best[0][0]['last_week']}", CREDIT + f". Scoring: {catch}")
+        for i, title in enumerate(["The best perfect lineup", "The second best lineup", "The third best lineup"], 1):
+            lineup(f"perfect_lineup_{i}", best[i - 1], title, CREDIT + f". Scoring: {catch}")
     bar_list("biggest_games", run(con, "biggest_games"), "The biggest games", f"Fantasy points in one game, {catch}", CREDIT)
     bar_list("longest_plays", run(con, "longest_plays"), "The longest plays", "Yards gained, this season", CREDIT, "{:.0f}")
     bar_list("final_scores", run(con, "final_scores"), "The most common final scores", "Games since 1999", CREDIT, "{:.0f}")
