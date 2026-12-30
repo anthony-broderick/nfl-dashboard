@@ -626,6 +626,7 @@ def bar_list(name, rows, title, subtitle, credit, number="{:.1f}"):
 
     A row with a team gets its badge and color. Other rows get their "color", or chalk if they have none.
     A "label" is written instead of the value. A row with "moved" gets an arrow for the places gained or lost.
+    A "place" is written in yellow instead of 1, 2, 3.
     """
     if not rows:
         return
@@ -652,7 +653,7 @@ def bar_list(name, rows, title, subtitle, credit, number="{:.1f}"):
         if ranked:
             badge = BADGES[row["team"]]
             color = np.median(badge[60:-60, 60:-60, :3], axis=(0, 1))
-            ax.text((12 - left) * pixel, i, i + 1, fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
+            ax.text((12 - left) * pixel, i, row.get("place", i + 1), fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
         color = color if ranked else row.get("color")
         if color is None:
             chalk_bar(ax, i, value, thick)
@@ -1816,6 +1817,14 @@ if __name__ == "__main__":
         rows = run(con, name)
         quadrant(name, rows, "before", "now", title, subtitle, f"In {rows[0]['season'] - 1}" if rows else "", f"In {rows[0]['season']}" if rows else "", better if name == "qb_years" else rough,
                  CREDIT, "{x:.0f}", "{x:.0f}")
+    rows = [{**row, "place": row["receptions"], "note": f"vs. {row['opponent']}, Week {row['week']}" + (f", tied: {row['tied']}" if row["tied"] else "")} for row in run(con, "catch_yards")]
+    for i, slide in enumerate(np.array_split(rows, math.ceil(len(rows) / 5)), 1):
+        bar_list(f"catch_yards_{i}", list(slide), f"Most yards on {slide[0]['receptions']} to {slide[-1]['receptions']} catches",
+                 f"Best game for each number of catches (yellow), through Week {rows[0]['last_week']}", CREDIT, "{:.0f}")
+    rows = run(con, "kneels")
+    bar_list("kneels", [{**row, "name": row["team"], "note": f"{row['before_half']} before halftime"} for row in rows], "Who kneels the most?", f"QB kneels this season, through Week {rows[0]['last_week']}" if rows else "", CREDIT, "{:.0f}")
+    rows = run(con, "spikes")
+    bar_list("spikes", [{**row, "name": row["team"], "note": f"{row['before_half']} before halftime"} for row in rows], "Who spikes the ball the most?", f"QB spikes this season, through Week {rows[0]['last_week']}" if rows else "", CREDIT, "{:.0f}")
     bar_list("rare_plays", run(con, "rare_plays"), "The rarest plays of the season", "Times each one happened", CREDIT, "{:.0f}")
     if needs:
         cards = {row["team"]: dict(row) for row in needs}
