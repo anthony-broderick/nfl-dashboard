@@ -29,7 +29,7 @@ PLAYS = {
     "cpoe": "REAL", "epa": "REAL",
     "home_team": "TEXT", "away_team": "TEXT", "qtr": "INTEGER", "game_seconds_remaining": "INTEGER",
     "home_wp": "REAL", "total_home_score": "INTEGER", "total_away_score": "INTEGER",
-    "penalty": "INTEGER", "yards_gained": "INTEGER", "receiver_player_id": "TEXT", "td_player_id": "TEXT",
+    "penalty": "INTEGER", "penalty_type": "TEXT", "yards_gained": "INTEGER", "receiver_player_id": "TEXT", "td_player_id": "TEXT",
     "run_location": "TEXT", "run_gap": "TEXT", "third_down_converted": "INTEGER", "fixed_drive_result": "TEXT",
 }
 KICKS = {

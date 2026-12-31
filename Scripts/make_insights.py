@@ -626,21 +626,22 @@ def bar_list(name, rows, title, subtitle, credit, number="{:.1f}"):
 
     A row with a team gets its badge and color. Other rows get their "color", or chalk if they have none.
     A "label" is written instead of the value. A row with "moved" gets an arrow for the places gained or lost.
+    A second team in "also" gets a badge next to the first one. A "place" is written in yellow instead of 1, 2, 3.
     """
     if not rows:
         return
     fig = new_image(title, subtitle, credit)
     ax = fig.add_axes([0.06, 0.075, 0.88, 0.79], facecolor=DARK)
-    top = max(row["value"] for row in rows)
+    top = max(row.get("top", row["value"]) for row in rows)      # "top" keeps the same scale on every slide
     ranked = "team" in rows[0]
-    indent = 64 if ranked else 12      # pixels before the name, with room for the place
+    indent = (74 if rows[-1].get("place", 0) >= 20 else 64) if ranked else 12      # pixels before the name, with room for the place
     texts = []
     for i, row in enumerate(rows):
         texts.append(ax.text(0, i - 0.02, row["name"], fontproperties=TEXT, fontsize=24, color=WHITE, va="bottom"))
         texts.append(ax.text(0, i + 0.02, row["note"], fontproperties=TEXT, fontsize=18, color=WHITE, va="top"))
     # the longest name or note decides where the bars start, and arrows need room on the right
     left = max(246, indent + 14 + max(text.get_window_extent().width for text in texts))
-    right = 250 if any(row.get("moved") for row in rows) else 117
+    right = 250 if any(row.get("moved") for row in rows) else 180 if any(row.get("also") for row in rows) else 117
     pixel = top / (950.4 - left - right)
     ax.set(xlim=(-left * pixel, top + right * pixel), ylim=(len(rows) - 0.4, -0.6), xticks=[], yticks=[])
     ax.spines[:].set_visible(False)
@@ -652,7 +653,7 @@ def bar_list(name, rows, title, subtitle, credit, number="{:.1f}"):
         if ranked:
             badge = BADGES[row["team"]]
             color = np.median(badge[60:-60, 60:-60, :3], axis=(0, 1))
-            ax.text((12 - left) * pixel, i, i + 1, fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
+            ax.text((12 - left) * pixel, i, row.get("place", i + 1), fontproperties=HEADING, fontsize=30, color=YELLOW, va="center")
         color = color if ranked else row.get("color")
         if color is None:
             chalk_bar(ax, i, value, thick)
@@ -660,7 +661,9 @@ def bar_list(name, rows, title, subtitle, credit, number="{:.1f}"):
             ax.barh(i, value, height=thick, color=color, edgecolor=WHITE, lw=1.5)
         if ranked:
             add_badge(ax, row["team"], value, i, 56)
-        ax.text(value + (35 if ranked else 12) * pixel, i, row.get("label") or number.format(value), fontproperties=TEXT, fontsize=25,
+        if row.get("also"):
+            add_badge(ax, row["also"], value + 60 * pixel, i, 56)
+        ax.text(value + (95 if row.get("also") else 35 if ranked else 12) * pixel, i, row.get("label") or number.format(value), fontproperties=TEXT, fontsize=25,
                 color=WHITE, va="center")
         if row.get("moved"):
             up = row["moved"] > 0
@@ -1816,6 +1819,10 @@ if __name__ == "__main__":
         rows = run(con, name)
         quadrant(name, rows, "before", "now", title, subtitle, f"In {rows[0]['season'] - 1}" if rows else "", f"In {rows[0]['season']}" if rows else "", better if name == "qb_years" else rough,
                  CREDIT, "{x:.0f}", "{x:.0f}")
+    rows = run(con, "delay_of_game")
+    rows = [{**row, "place": i, "top": rows[0]["value"], "note": f"{row['penalties']} in {row['games']} games"} for i, row in enumerate(rows, 1)]
+    for i, title in enumerate(["Where does the clock run out?", "The ten stadiums in the middle", "Where is the clock no problem?"]):
+        bar_list(f"delay_of_game_{i + 1}", rows[i * 10:i * 10 + 10], title, f"Delay of game penalties per game, both teams, through Week {rows[0]['last_week']}", CREDIT, "{:.2f}")
     bar_list("rare_plays", run(con, "rare_plays"), "The rarest plays of the season", "Times each one happened", CREDIT, "{:.0f}")
     if needs:
         cards = {row["team"]: dict(row) for row in needs}
