@@ -1,4 +1,5 @@
 import sqlite3
+from datetime import date, timedelta
 from pathlib import Path
 
 import nflreadpy as nfl
@@ -171,6 +172,26 @@ PFR_DEFENSE = {
 # Downloading the data with only the columns we need
 # =======================================
 plays = nfl.load_pbp([SEASON]).select(PLAYS.keys()).with_columns(pl.col("play_id").cast(pl.Int64))
+games = nfl.load_schedules(list(range(FIRST_GAMES_SEASON, SEASON + 1))).select(GAMES.keys())
+stats = nfl.load_player_stats([SEASON])      # every player's games this season
+
+# Only fully finished weeks count, so no chart mixes in a new week's first game.
+# A game is finished once its plays and player stats are here too, because its score arrives hours earlier
+this_season = games.filter(pl.col("season") == SEASON)
+finished = (pl.col("home_score").is_not_null() & pl.col("game_id").is_in(plays["game_id"].unique().to_list())
+            & pl.col("game_id").is_in(stats["game_id"].unique().to_list()))
+old = pl.col("gameday") < str(date.today() - timedelta(days=7))
+canceled = this_season.filter(old, pl.col("home_score").is_null())["game_id"].to_list()      # these must not hold a week back forever
+open_weeks = this_season.filter(~finished, ~old)["week"].unique().to_list()
+open_games = this_season.filter(pl.col("week").is_in(open_weeks))["game_id"].to_list()
+
+
+def hide_open_weeks(schedule):
+    """The schedule without canceled games, and without scores in weeks that aren't finished."""
+    is_open = pl.col("game_id").is_in(open_games)
+    return schedule.filter(~pl.col("game_id").is_in(canceled)).with_columns(pl.when(~is_open).then(pl.col("home_score", "away_score")))
+
+
 player_seasons = list(range(FIRST_PLAYER_SEASON, SEASON + 1))
 old_plays = (
     nfl.load_pbp(player_seasons)
@@ -223,7 +244,7 @@ players = (
     .select(PLAYERS.keys())
 )
 player_games = (
-    nfl.load_player_stats([SEASON])
+    stats
     .filter(pl.col("season_type") == "REG", pl.col("player_id").is_not_null())
     .select(PLAYER_GAMES.keys())
 )
@@ -236,10 +257,17 @@ referees = (
     nfl.load_officials().filter(pl.col("season") == SEASON, pl.col("position") == "Referee")
     .select(REFEREES.keys()).unique("game_id")
 )
+# This season's totals are added up from its finished weeks. The older ones come ready-made
+old_seasons = nfl.load_player_stats(list(range(2010, SEASON)), summary_level="reg").rename({"recent_team": "team"})
+names = ["player_name", "position", "team"]
+totals = [name for name, kind in stats.schema.items() if kind.is_numeric() and name in old_seasons.columns and name != "season"]
+this_year = (
+    stats.filter(pl.col("season_type") == "REG", ~pl.col("game_id").is_in(open_games)).sort("week")
+    .group_by("player_id", "season").agg(pl.col(names).last(), pl.col(totals).sum(), pl.len().alias("games"))
+)
 seasons = (
-    nfl.load_player_stats(list(range(2010, SEASON + 1)), summary_level="reg")
+    pl.concat([old_seasons, this_year], how="diagonal_relaxed")
     .filter(pl.col("player_id").is_not_null())
-    .rename({"recent_team": "team"})
     # nflverse takes 2 points for an interception, and our league takes 1. It leaves out kickers' points
     .with_columns((pl.col("fantasy_points_ppr").fill_null(0) + pl.col("passing_interceptions").fill_null(0)
                    + 3 * pl.sum_horizontal("fg_made_0_19", "fg_made_20_29", "fg_made_30_39") + 4 * pl.col("fg_made_40_49").fill_null(0)
@@ -288,13 +316,8 @@ draft = (
 college_colors = load_college_colors()
 divisions = nfl.load_teams().rename({"team_abbr": "team", "team_division": "division", "team_nick": "nick"}).select(DIVISIONS.keys())
 next_games = nfl.load_schedules().filter(pl.col("season") == SEASON + 1, pl.col("game_type") == "REG").select(NEXT_GAMES.keys())
-game_history = nfl.load_schedules().filter(pl.col("season") <= SEASON).select(GAME_HISTORY.keys())
-games = nfl.load_schedules(list(range(FIRST_GAMES_SEASON, SEASON + 1))).select(GAMES.keys())
-# Scores arrive hours before the plays and player stats. Until those are here, a game doesn't count as finished,
-# so an early run keeps last week's charts instead of drawing this week without Monday night's players
-ready = pl.col("game_id").is_in(plays["game_id"].unique().to_list()) & pl.col("game_id").is_in(player_games["game_id"].unique().to_list())
-waiting = (pl.col("season") == SEASON) & (pl.col("game_type") == "REG") & ~ready
-games = games.with_columns(pl.when(~waiting).then(pl.col("home_score", "away_score")))
+game_history = nfl.load_schedules().filter(pl.col("season") <= SEASON).select(GAME_HISTORY.keys()).pipe(hide_open_weeks)
+games = hide_open_weeks(games)
 
 
 # =======================================
@@ -304,6 +327,8 @@ con = sqlite3.connect(FOLDER / "nfl.db")
 
 
 def fill_table(name, columns, key, data):
+    if "game_id" in columns and "home_score" not in columns:
+        data = data.filter(~pl.col("game_id").is_in(open_games))
     # Everything is downloaded again each run, so it's safe to start the table over
     column_list = ", ".join(f"{col} {kind}" for col, kind in columns.items())
     con.execute(f"DROP TABLE IF EXISTS {name}")
