@@ -2,9 +2,13 @@ name: Update NFL data
 
 on:
   schedule:
-    # Tuesdays to Thursdays at 14:17 UTC (9:17 AM Eastern in winter), September to February
-    - cron: "17 14 * 1,2,9-12 2-4"
+    # Tuesdays to Thursdays at 3:17, 5:17, 7:17 and 9:17 AM Eastern, September to February.
+    # GitHub often starts timed runs hours late, so the early ones are backups. nflverse adds Monday night by about 1 AM
+    - cron: "17 3,5,7,9 * 1,2,9-12 2-4"
+      timezone: "America/New_York"
   workflow_dispatch:      # adds a "Run workflow" button for running it by hand
+
+concurrency: refresh      # late runs wait for each other instead of overlapping
 
 permissions:
   contents: write      # lets it save the images to the images branch

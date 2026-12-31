@@ -290,6 +290,11 @@ divisions = nfl.load_teams().rename({"team_abbr": "team", "team_division": "divi
 next_games = nfl.load_schedules().filter(pl.col("season") == SEASON + 1, pl.col("game_type") == "REG").select(NEXT_GAMES.keys())
 game_history = nfl.load_schedules().filter(pl.col("season") <= SEASON).select(GAME_HISTORY.keys())
 games = nfl.load_schedules(list(range(FIRST_GAMES_SEASON, SEASON + 1))).select(GAMES.keys())
+# Scores arrive hours before the plays and player stats. Until those are here, a game doesn't count as finished,
+# so an early run keeps last week's charts instead of drawing this week without Monday night's players
+ready = pl.col("game_id").is_in(plays["game_id"].unique().to_list()) & pl.col("game_id").is_in(player_games["game_id"].unique().to_list())
+waiting = (pl.col("season") == SEASON) & (pl.col("game_type") == "REG") & ~ready
+games = games.with_columns(pl.when(~waiting).then(pl.col("home_score", "away_score")))
 
 
 # =======================================
