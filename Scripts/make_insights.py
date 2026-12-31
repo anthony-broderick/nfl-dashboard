@@ -2,6 +2,7 @@
 import math
 import sqlite3
 from collections import defaultdict
+from datetime import date
 from pathlib import Path
 
 import matplotlib
@@ -1883,10 +1884,13 @@ if __name__ == "__main__":
                 versus_card(f"super_bowl_{position.lower()}", *pair, "Super Bowl stars", f"The top {word} on each side. Green = better this season", rush if position == "PR" else lines, ROOKIE_CREDIT if position == "PR" else ppr)
         bar_list("super_bowl_colleges", run(con, "super_bowl_colleges"), "Super Bowl colleges", "Players on the two teams who played this season", COLLEGE_CREDIT, "{:.0f}")
 
-    # Cards for the coming game of the week
-    coming = [row for row in run(con, "game_of_week") if row["rank"] == 1 and row["home_score"] is None]
-    if coming and games:
-        game = coming[0]
+    # Cards for the coming game of the week and the coming Monday night game. If there are two on Monday, the better one
+    coming = [row for row in run(con, "game_of_week") if row["home_score"] is None]
+    best = [row for row in coming if row["rank"] == 1][:1]
+    monday = [row for row in coming if row["week"] == coming[0]["week"] and date.fromisoformat(row["gameday"]).weekday() == 0][:1]
+    picks = [(game, "team_card", "Game of the week", "qb_card", "QB head to head") for game in best]
+    picks += [(game, "monday_card", "Monday night matchup", "monday_qb_card", "Monday night QBs") for game in monday]
+    for game, team_image, team_title, qb_image, qb_title in picks if games else []:
         when = {"REG": f"Week {game['week']}", "WC": "Wild card round", "DIV": "Divisional round",
                 "CON": "Conference title game", "SB": "Super Bowl"}[game["game_type"]]
         sources = [run_pass, run(con, "turnovers"), run(con, "red_zone")]
@@ -1905,7 +1909,7 @@ if __name__ == "__main__":
             starters = ([row for row in qb_stats if row["player_id"] == game[f"{side}_qb_id"]]
                         or sorted((row for row in qb_stats if row["team"] == team), key=lambda row: -row["season_points"]))
             passers += [{**row, "team": team, "name": row["player"]} for row in starters[:1]]
-        versus_card("team_card", *sides, "Game of the week", f"{when}: {sides[0]['team']} at {sides[1]['team']}. "
+        versus_card(team_image, *sides, team_title, f"{when}: {sides[0]['team']} at {sides[1]['team']}. "
                     "Green = better this season", [
                         ("Games won", "wins", "{:.0%}", False), ("Points scored", "scored", "{:.1f}", False),
                         ("Points allowed", "allowed", "{:.1f}", True), ("Points added per pass", "offense_pass", "{:+.2f}", False),
@@ -1913,7 +1917,7 @@ if __name__ == "__main__":
                         ("Points saved per run", "defense_run", "{:+.2f}", False), ("Red zone TDs", "td_rate", "{:.0%}", False),
                         ("Giveaways", "giveaways", "{:.1f}", True), ("Takeaways", "takeaways", "{:.1f}", False)], CREDIT)
         if len(passers) == 2:
-            versus_card("qb_card", *passers, "QB head to head", f"{when}: {game['away_team']} at {game['home_team']}. "
+            versus_card(qb_image, *passers, qb_title, f"{when}: {game['away_team']} at {game['home_team']}. "
                         "Green = better this season", [
                             ("Fantasy points a game", "fantasy", "{:.1f}", False), ("Passing yards a game", "yards", "{:.0f}", False),
                             ("Touchdown passes", "tds", "{}", False), ("Interceptions", "interceptions", "{}", True),
