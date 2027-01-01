@@ -308,6 +308,18 @@ def team_map(name, rows, title, subtitle, columns, number, credit, everyone=None
     save(fig, name)
 
 
+def week_map(name, rows, title, subtitle, columns, credit):
+    """One row per week. Each column has its own color scale, so its highest number is the brightest."""
+    fig = new_image(title, subtitle, credit)
+    ax = fig.add_axes([0.19, 0.05, 0.75, 0.775])
+    ranges = {key: (min(row[key] for row in rows), max(row[key] for row in rows)) for key in columns}
+    heat_map(ax, [[(row[key] - low) / ((high - low) or 1) for key, (low, high) in ranges.items()] for row in rows],
+             [[f"{row[key]:.1f}" for key in columns] for row in rows], 0, 1, 22)
+    heat_labels(ax, columns.values(), [f"Week {row['week']}" for row in rows], 21)
+    ax.xaxis.tick_top()
+    save(fig, name)
+
+
 def season_map(name, rows):
     """Every team's season: one box per game, yellow for wins and dark for losses. Best teams first."""
     if not rows:
@@ -1593,6 +1605,16 @@ if __name__ == "__main__":
         rows = [row for row in worst if row["spot"] == i]
         draft_card(f"who_to_draft_{i}", rows, f"Who should the {rows[0]['nick']} draft?",
                    f"Fantasy points per game, {rows[0]['record']} through Week {rows[0]['last_week']}. Yellow = biggest need", own)
+    ranked_weeks = run(con, "week_ranking")
+    if len(ranked_weeks) >= 4:
+        last, best, worst = ranked_weeks[0]["last_week"], ranked_weeks[0], ranked_weeks[-1]
+        average = sum(row["value"] for row in ranked_weeks) / len(ranked_weeks)
+        above_below("week_ranking_1", [{**row, "total": row["value"], "value": row["value"] - average, "note": f"Week {row['week']}: {row['value']:.1f}  ({row['star']} {row['star_points']:.1f})"} for row in ranked_weeks],
+                    "Every week, ranked", f"Fantasy points per team vs. the average week ({average:.1f}), and the top scorer", own)
+        spots = {"qb": "QB", "rb": "RB", "wr": "WR", "te": "TE", "k": "K", "def": "DEF"}
+        week_map("week_ranking_2", ranked_weeks, "Where did the points come from?", f"Per team, best week on top. Yellow = most, through Week {last}", spots, own)
+        above_below("week_ranking_3", [{"value": round(best[key], 1) - round(worst[key], 1), "last_week": last, "note": f"{spot}: {best[key]:.1f} vs. {worst[key]:.1f}"} for key, spot in spots.items()],
+                    f"Why Week {best['week']} beat Week {worst['week']}", f"Points per team in the best and the worst week, through Week {last}", own)
     bar_list("biggest_games", run(con, "biggest_games"), "The biggest games", f"Fantasy points in one game, {catch}", CREDIT)
     bar_list("longest_plays", run(con, "longest_plays"), "The longest plays", "Yards gained, this season", CREDIT, "{:.0f}")
     bar_list("final_scores", run(con, "final_scores"), "The most common final scores", "Games since 1999", CREDIT, "{:.0f}")
